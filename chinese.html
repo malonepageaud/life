@@ -574,11 +574,11 @@ function endQuiz(){
 function retryWrong(){const w=QZ.wrong.map(q=>({...q,answered:false}));startQuiz(QZ.title+' (mistakes)',sh(w),{back:QZ.back})}
 
 /* ================== VIEWS ================== */
-const TABS=[['home','🏠 Start'],['tones','🎵 Pinyin'],['learn','🧠 Learn 50 chars'],['grammar','📐 Grammar'],['practice','🎯 Practice'],['mock','📝 Mock exam'],['words','📚 All words'],['cheat','⚡ Cheat sheet']];
+const TABS=[['fast','⚡ FAST MODE'],['home','🏠 Full plan'],['tones','🎵 Pinyin'],['learn','🧠 Learn 50 chars'],['grammar','📐 Grammar'],['practice','🎯 Practice'],['mock','📝 Mock exam'],['words','📚 All words'],['cheat','⚡ Cheat sheet']];
 function nav(cur){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
-function go(v,arg){location.hash=v+(arg?'/'+arg:'');}
+function go(v,arg){const h=v+(arg?'/'+arg:'');if(location.hash.slice(1)===h)route();else location.hash=h;}
 window.onhashchange=route;
-function route(){window.speechSynthesis&&speechSynthesis.cancel();const [v,arg]=(location.hash.slice(1)||'home').split('/');nav(v);(VIEWS[v]||VIEWS.home)(arg);window.scrollTo(0,0)}
+function route(){window.speechSynthesis&&speechSynthesis.cancel();const [v,arg]=(location.hash.slice(1)||'fast').split('/');WATCH++;nav(v);(VIEWS[v]||VIEWS.fast)(arg);window.scrollTo(0,0)}
 
 const PLAN=[
  ['tones','Pinyin & tones in 10 min','How to read the yellow letters and hear the 4 tones.','10 min'],
@@ -722,6 +722,83 @@ function startMock(){
  const R=[...sh([...pick(CORE,8).map(Q.charToMean),...pick(CORE,3).map(Q.meanToChar)]),...pick(SENT,5).map(Q.sentRead),...pick(QA,4).map(Q.qa),...dlgQs(2).slice(0,3),...Array.from({length:2},()=>NUMQ[Math.random()*NUMQ.length|0](true))];
  L.forEach(q=>q.type='Part 1 · '+q.type);R.forEach(q=>q.type='Part 2 · '+q.type);
  startQuiz('Mock exam',[...L,...R],{back:'mock',id:'mock',onEnd:p=>{S.steps.mock=1;save()}});
+}
+
+/* ================== FAST MODE (no reading) ================== */
+const EMO={'我':['👈','me, I'],'你':['👉','you'],'他':['👨','he'],'她':['👩','she'],'是':['🟰','is, am, are'],'不':['🚫','not'],'吗':['❓','question: yes or no?'],'好':['👍','good'],'人':['🧍','person'],'很':['💯','very'],
+'一':['1️⃣','one'],'二':['2️⃣','two'],'三':['3️⃣','three'],'四':['4️⃣','four'],'五':['5️⃣','five'],'六':['6️⃣','six'],'七':['7️⃣','seven'],'八':['8️⃣','eight'],'九':['9️⃣','nine'],'十':['🔟','ten'],
+'什么':['❓','what'],'谁':['🕵️','who'],'哪':['🤔','which'],'几':['🔢','how many'],'多少':['💰','how much'],'这':['👇','this'],'那':['🔭','that'],'的':['🔗','my, your, of'],'也':['➕','also, too'],'两':['✌️','two of something'],
+'有':['🤲','to have'],'叫':['📛','to be called'],'会':['🧠','can, know how'],'说':['🗣️','to speak'],'想':['💭','to want'],'吃':['🍜','to eat'],'买':['🛒','to buy'],'去':['🚶','to go'],'看':['👀','to look, to read'],'学':['🎓','to study'],
+'中国':['🇨🇳','China'],'法国':['🇫🇷','France'],'中文':['🀄','Chinese language'],'汉语':['🀄','Chinese language'],'老师':['👩‍🏫','teacher'],'学生':['🧑‍🎓','student'],'朋友':['🤝','friend'],'家':['🏠','home, family'],'学校':['🏫','school'],'做':['🛠️','to do, to make'],
+'书':['📕','book'],'钱':['💵','money'],'口':['👄','mouth, family members'],'个':['📦','counter word'],'岁':['🎂','years old'],'本':['📚','counter for books'],'年':['📅','year'],'月':['🌙','month'],'日':['☀️','day, sun'],'今天':['📍','today'],
+'星期':['🗓️','week'],'上':['⬆️','up'],'下':['⬇️','down'],'大':['🐘','big'],'小':['🐭','small'],'老':['👴','old'],'美':['🌸','beautiful'],'好吃':['😋','delicious'],'们':['👥','plural, people']};
+const ROUNDS=[['我','你','他','她','是','不','吗','好','人','很'],['一','二','三','四','五','六','七','八','九','十'],['什么','谁','哪','几','多少','这','那','的','也','两'],['有','叫','会','说','想','吃','买','去','看','学'],['中国','法国','中文','汉语','老师','学生','朋友','家','学校','做'],['书','钱','口','个','岁','本','年','月','日','今天'],['星期','上','下','大','小','老','美','好吃','们']];
+const RNAME=['The basics','Numbers','Question words','Action words','People & places','Things & time','Last ones'];
+const ci=zh=>CORE.find(c=>c.zh===zh);
+S.rounds=S.rounds||{};
+let ENV=null;function pickEn(){const v=speechSynthesis.getVoices();ENV=v.find(x=>/en[-_](GB|US)/i.test(x.lang)&&/Daniel|Samantha|Google/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}
+if('speechSynthesis' in window){pickEn();const o=speechSynthesis.onvoiceschanged;speechSynthesis.onvoiceschanged=()=>{o&&o();pickEn()}}
+function utter(t,lang,rate){return new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang=lang;const v=lang.startsWith('zh')?ZHV:ENV;if(v)u.voice=v;u.rate=rate;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,6000)})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let AC=null;function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=ok?880:180;o.type=ok?'sine':'square';g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(ok?.25:.35));o.start();o.stop(AC.currentTime+.4)}catch(e){}}
+let WATCH=0;
+VIEWS.fast=function(){
+ const done=Object.keys(S.rounds).length;
+ $('#app').innerHTML=`<h1>Fast mode: just watch, listen, tap</h1>
+ <div class="card warn" style="font-size:18px">No reading needed. Each round takes about <b>5 minutes</b>:<br>① <b>Watch</b>: the site shows a big character with a picture and <b>says it out loud</b>. Just look and repeat out loud.<br>② <b>Play</b>: tap the right picture. Mistakes come back until you get them.<br><span class="mut small">Turn your sound on. Most important characters come first, so stop whenever you have to.</span></div>
+ <div class="prog"><i style="width:${done/ROUNDS.length*100}%"></i></div>
+ ${ROUNDS.map((r,i)=>`<div class="step ${S.rounds[i]?'done':''}" onclick="watchRound(${i})"><div class="n">${S.rounds[i]?'✓':i+1}</div><div style="flex:1"><b>${RNAME[i]}</b><div class="zh" style="font-size:26px;letter-spacing:4px">${r.join(' ')}</div></div><div style="font-size:30px">${r.slice(0,4).map(z=>EMO[z][0]).join('')}</div></div>`).join('')}
+ <div class="card"><b>When all rounds are green:</b> <button class="btn" onclick="tapGame(CORE.map(c=>c.zh),'Final boss: all characters')">Final boss game</button><button class="btn sec" onclick="startQuiz('Numbers & dates by ear',Array.from({length:12},()=>NUMQ[Math.random()*NUMQ.length|0](false)),{back:'fast'})">🎧 Numbers & dates by ear</button></div>`;
+};
+async function watchRound(i){
+ const items=ROUNDS[i];const my=++WATCH;speechSynthesis.cancel();
+ const draw=(k)=>{const c=ci(items[k]),e=EMO[items[k]];$('#app').innerHTML=`<div class="row"><button class="btn sec" onclick="WATCH++;speechSynthesis.cancel();go('fast')">← Stop</button><b>Round ${i+1}: ${RNAME[i]}</b><span class="mut" style="margin-left:auto">${k+1}/${items.length}</span></div>
+  <div class="prog"><i style="width:${(k+1)/items.length*100}%"></i></div>
+  <div class="card" style="text-align:center"><div style="font-size:70px">${e[0]}</div><div class="big zh" style="font-size:150px">${c.zh}</div><div class="py">${c.py}</div><div class="mean" style="font-size:28px">${esc(e[1])}</div><div class="small mut" style="margin-top:8px">Repeat it out loud 🗣️</div></div>
+  <button class="btn sec" onclick="WATCH++;speechSynthesis.cancel();tapGame(ROUNDS[${i}],'Round ${i+1}: ${RNAME[i]}',${i})">Skip to the game →</button>`};
+ for(let pass=0;pass<2;pass++){
+  for(let k=0;k<items.length;k++){
+   if(my!==WATCH)return;draw(k);const c=ci(items[k]),e=EMO[items[k]];
+   await utter(c.zh,'zh-CN',0.7);if(my!==WATCH)return;await wait(250);
+   await utter(e[1],'en-GB',1);if(my!==WATCH)return;await wait(250);
+   await utter(c.zh,'zh-CN',0.7);if(my!==WATCH)return;await wait(pass?500:900);
+  }
+ }
+ if(my===WATCH)tapGame(items,`Round ${i+1}: ${RNAME[i]}`,i);
+}
+function tapGame(items,title,roundIdx){
+ speechSynthesis.cancel();
+ const need={};items.forEach(z=>need[z]=1);let queue=sh(items),streak=0,total=items.length,cur=null,lock=false;
+ const pool=[...new Set([...items,...CORE.map(c=>c.zh)])];
+ function next(){
+  const left=Object.keys(need).filter(z=>need[z]>0);
+  if(!left.length)return win();
+  if(!queue.length)queue=sh(left);
+  cur=queue.shift();if(need[cur]<=0)return next();lock=false;
+  const e=EMO[cur];const same=items.filter(z=>z!==cur&&EMO[z][1]!==e[1]);const other=pool.filter(z=>z!==cur&&EMO[z][1]!==e[1]&&!same.includes(z));
+  const ds=pick(same,3);while(ds.length<3)ds.push(...pick(other.filter(z=>!ds.includes(z)),1));
+  const opts=sh([cur,...ds]);
+  $('#app').innerHTML=`<div class="row"><button class="btn sec" onclick="go('fast')">← Back</button><b>${esc(title)}</b><span style="margin-left:auto">🔥 ${streak}</span></div>
+   <div class="prog"><i style="width:${(total-left.length)/total*100}%"></i></div>
+   <div class="card" style="text-align:center"><div class="big zh" style="font-size:140px;cursor:pointer" onclick="say('${cur}')">${cur}</div><div class="small mut">Tap the right picture · tap the character to hear it</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">${opts.map(z=>`<button class="opt" data-z="${z}" style="text-align:center;padding:16px"><div style="font-size:46px">${EMO[z][0]}</div><div style="font-size:16px">${esc(EMO[z][1])}</div></button>`).join('')}</div><div id="fb" style="min-height:40px;margin-top:10px;font-size:20px"></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>tap(b));
+  say(cur);
+ }
+ async function tap(b){
+  if(lock)return;lock=true;const z=b.dataset.z;const right=document.querySelector(`.opt[data-z="${cur}"]`);right.classList.add('ok');
+  if(z===cur){beep(1);streak++;need[cur]--;S.known[cur]=(S.known[cur]||0)+1;save();$('#fb').innerHTML='✅';await wait(650);next()}
+  else{beep(0);streak=0;b.classList.add('bad');need[cur]=2;queue.splice(Math.min(2,queue.length),0,cur);S.known[cur]=0;save();
+   const c=ci(cur);$('#fb').innerHTML=`<span class="zh">${cur}</span> <span style="color:var(--gold)">${c.py}</span> = ${EMO[cur][0]} ${esc(EMO[cur][1])}`;
+   await utter(cur,'zh-CN',0.7);await utter(EMO[cur][1],'en-GB',1);await wait(700);next()}
+ }
+ function win(){if(roundIdx!=null){S.rounds[roundIdx]=1;save()}beep(1);
+  const nx=roundIdx!=null&&roundIdx+1<ROUNDS.length?roundIdx+1:null;
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:80px">🎉</div><h1>Round done!</h1><div class="zh" style="font-size:34px;letter-spacing:6px">${items.slice(0,12).join(' ')}</div>
+  ${nx!=null?`<button class="btn" style="font-size:20px;padding:14px 22px" onclick="watchRound(${nx})">Next round: ${RNAME[nx]} →</button>`:''}<br><button class="btn sec" onclick="tapGame(ROUNDS.slice(0,${(roundIdx??0)+1}).flat(),'Review: everything so far')">Review everything so far</button><button class="btn sec" onclick="go('fast')">Menu</button></div>`;
+  if(nx!=null)setTimeout(()=>utter('Well done. Next round.','en-GB',1),300);
+ }
+ next();
 }
 
 /* countdown to 18:15 Singapore time today */
