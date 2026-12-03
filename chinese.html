@@ -583,7 +583,7 @@ function endQuiz(){
 function retryWrong(){const w=QZ.wrong.map(q=>({...q,answered:false}));startQuiz(QZ.title+' (mistakes)',sh(w),{back:QZ.back})}
 
 /* ================== VIEWS ================== */
-const TABS=[['fast','⚡ FAST MODE'],['home','🏠 Full plan'],['tones','🎵 Pinyin'],['learn','🧠 Learn 50 chars'],['grammar','📐 Grammar'],['practice','🎯 Practice'],['mock','📝 Mock exam'],['words','📚 All words'],['cheat','⚡ Cheat sheet']];
+const TABS=[['fast','⚡ FAST MODE'],['write','✍️ Write (my sheets)'],['home','🏠 Full plan'],['tones','🎵 Pinyin'],['learn','🧠 Learn 50 chars'],['grammar','📐 Grammar'],['practice','🎯 Practice'],['mock','📝 Mock exam'],['words','📚 All words'],['cheat','⚡ Cheat sheet']];
 function nav(cur){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
 function go(v,arg){const h=v+(arg?'/'+arg:'');if(location.hash.slice(1)===h)route();else location.hash=h;}
 window.onhashchange=route;
@@ -808,6 +808,50 @@ function tapGame(items,title,roundIdx){
   if(nx!=null)setTimeout(()=>utter('Well done. Next round.','en-GB',1),300);
  }
  next();
+}
+
+/* ================== WRITE (from Moodle practice sheets S1-S8) ================== */
+const SHEETS=[['S1',[1,2,3],'我你吗很好是爱中国人大小不也'],['S2',[4],'们坐爸妈'],['S3',[5,6],'的这什么叫高兴'],['S4',[7,8,9],'他她谁哪文汉语老师学生朋友'],['S5',[10,11,12],'有家口个岁年四五六七八九十几两'],['S6',[13,14],'会说做书老美好吃'],['S7',[15,16,17],'看校今天月日点来去星期'],['S8',[18,19,20],'多少钱块想吃买上下饭店商菜茶在']];
+const XTRA={'爱':['ài','❤️','to love'],'坐':['zuò','🪑','to sit'],'爸':['bà','👨','dad (爸爸)'],'妈':['mā','👩','mom (妈妈)'],'什':['shén','❓','什么 = what'],'么':['me','❓','什么 = what'],'高':['gāo','🦒','tall (高兴 = glad)'],'兴':['xìng','😊','高兴 = glad'],'文':['wén','🔤','language, writing (中文)'],'汉':['hàn','💬','汉语 = Chinese'],'语':['yǔ','💬','language (汉语)'],'师':['shī','👩‍🏫','老师 = teacher'],'生':['shēng','🌱','学生 = student'],'朋':['péng','🤝','朋友 = friend'],'友':['yǒu','🤝','朋友 = friend'],'校':['xiào','🏫','学校 = school'],'天':['tiān','📆','day, sky (今天)'],'点':['diǎn','🔹','a bit, o\'clock (一点)'],'来':['lái','🏃','to come'],'星':['xīng','⭐','star (星期 = week)'],'期':['qī','🗓️','星期 = week'],'多':['duō','➕','many, much'],'少':['shǎo','➖','few, little'],'块':['kuài','💴','kuai (money)'],'饭':['fàn','🍚','rice, meal'],'店':['diàn','🏪','shop'],'商':['shāng','🏬','商店 = store'],'菜':['cài','🥬','dish, food'],'茶':['chá','🍵','tea'],'在':['zài','📍','at, in'],'中':['zhōng','🎯','middle (中国 China)'],'国':['guó','🏳️','country (中国)']};
+function winfo(ch){const c=CORE.find(x=>x.zh===ch);if(c&&EMO[ch])return [c.py,EMO[ch][0],EMO[ch][1]];return XTRA[ch]||['','✍️','']}
+const SHEETDIR=location.pathname.includes('/life/')?'chinese-sheets/':'sheets/';
+VIEWS.write=function(){
+ $('#app').innerHTML=`<h1>✍️ Write: your Moodle sheets S1 to S8</h1>
+ <div class="card warn" style="font-size:17px">Same characters as your practice sheets, in the same order. ① <b>Trace</b> over the grey character with your finger or mouse. ② <b>From memory</b>: you only see the picture and hear the sound, you write it, then check.</div>
+ ${SHEETS.map(([s,pg,chars],i)=>`<div class="card"><div class="row"><h3>${s}</h3><span class="tag">${[...chars].length} characters</span><span style="margin-left:auto"><button class="btn" onclick="writeMode(${i},false)">✍️ Trace</button><button class="btn sec" onclick="writeMode(${i},true)">🧠 From memory</button><button class="btn sec" onclick="showSheets(${i})">📄 My sheet</button></span></div>
+ <div class="zh" style="font-size:30px;letter-spacing:6px">${chars}</div></div>`).join('')}`;
+};
+function showSheets(i){const [s,pg]=SHEETS[i];
+ $('#app').innerHTML=`<div class="row"><button class="btn sec" onclick="go('write')">← Back</button><b>Sheet ${s}</b><button class="btn" style="margin-left:auto" onclick="writeMode(${i},false)">✍️ Trace these</button></div>
+ ${pg.map(p=>`<img src="${SHEETDIR}p-${String(p).padStart(2,'0')}.jpg" style="width:100%;max-width:700px;display:block;margin:12px auto;border-radius:8px;background:#fff">`).join('')}`;}
+function writeMode(si,memory){
+ const [s,,chars]=SHEETS[si];const list=[...chars];let k=0;
+ function draw(){
+  const ch=list[k],[py,emo,mean]=winfo(ch);let revealed=!memory;
+  $('#app').innerHTML=`<div class="row"><button class="btn sec" onclick="go('write')">← Back</button><b>${s} · ${memory?'From memory':'Trace'}</b><span class="mut" style="margin-left:auto">${k+1}/${list.length}</span></div>
+  <div class="prog"><i style="width:${(k+1)/list.length*100}%"></i></div>
+  <div class="card" style="text-align:center">
+   <div style="font-size:44px">${emo} <span style="font-size:22px">${esc(mean)}</span></div>
+   <div class="py" id="wpy">${revealed?py:''} <button class="spk" onclick="say('${ch}')">🔊</button></div>
+   <canvas id="cv" style="touch-action:none;max-width:100%;border:3px solid #c94a3c;border-radius:6px;margin-top:8px;cursor:crosshair"></canvas>
+   <div><button class="btn sec" id="clr">🧽 Clear</button>${memory?`<button class="btn" id="chk">👀 Check</button>`:''}<button class="btn grn" id="nxt">Next →</button></div>
+   <div class="small mut">${memory?'Write it from the picture and sound, then press Check.':'Trace over the grey character. Say it out loud while you write.'}</div></div>`;
+  const cv=$('#cv'),W=Math.min(360,window.innerWidth-70),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=W*dpr;cv.style.width=W+'px';cv.style.height=W+'px';
+  const g=cv.getContext('2d');g.scale(dpr,dpr);
+  let guide=!memory,strokes=[],curS=null;
+  function bg(){g.fillStyle='#f8f3e6';g.fillRect(0,0,W,W);g.strokeStyle='#e9b9b1';g.lineWidth=1;g.setLineDash([6,5]);g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,W);g.moveTo(0,W/2);g.lineTo(W,W/2);g.moveTo(0,0);g.lineTo(W,W);g.moveTo(W,0);g.lineTo(0,W);g.stroke();g.setLineDash([]);
+   if(guide){g.fillStyle=memory?'rgba(201,74,60,.55)':'rgba(0,0,0,.16)';g.font=`${W*.82}px "Kaiti SC","STKaiti","KaiTi","Ma Shan Zheng",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(ch,W/2,W/2+W*.03)}}
+  function redraw(){bg();g.strokeStyle='#111';g.lineWidth=W/30;g.lineCap='round';g.lineJoin='round';for(const st of strokes){g.beginPath();st.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}}
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.height]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);curS=[pos(e)];strokes.push(curS);redraw()};
+  cv.onpointermove=e=>{if(!curS)return;curS.push(pos(e));redraw()};
+  cv.onpointerup=cv.onpointercancel=()=>{curS=null};
+  $('#clr').onclick=()=>{strokes=[];redraw()};
+  if(memory)$('#chk').onclick=()=>{guide=true;redraw();$('#wpy').innerHTML=`<span class="zh" style="font-size:30px">${ch}</span> ${py} <button class="spk" onclick="say('${ch}')">🔊</button>`;say(ch)};
+  $('#nxt').onclick=()=>{k++;if(k>=list.length){$('#app').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:70px">🎉</div><h2>${s} done</h2>${si+1<SHEETS.length?`<button class="btn" onclick="writeMode(${si+1},${memory})">Next: ${SHEETS[si+1][0]} →</button>`:''}${!memory?`<button class="btn sec" onclick="writeMode(${si},true)">Now ${s} from memory</button>`:''}<button class="btn sec" onclick="go('write')">Menu</button></div>`;return}draw()};
+  redraw();setTimeout(()=>say(ch),200);
+ }
+ draw();
 }
 
 /* handwriting look */
