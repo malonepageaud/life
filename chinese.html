@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chinese Final - Zero to Ready</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#20242d;--line:#2c313c;--txt:#eef0f4;--mut:#9aa3b2;--red:#e5484d;--gold:#f5b942;--grn:#3ecf8e;--blue:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1000px;margin:auto}
+.logo{font-weight:800;font-size:18px}.logo span{color:var(--red)}
+.cd{margin-left:auto;font-size:13px;color:var(--gold);white-space:nowrap}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;max-width:1000px;margin:auto}
+nav button{flex:none;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+nav button.on{background:var(--red);border-color:var(--red)}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:26px;margin:6px 0 10px}h2{font-size:20px;margin:22px 0 10px}h3{margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;margin:4px 4px 4px 0}
+.btn.sec{background:var(--card2);border:1px solid var(--line)}
+.btn.grn{background:var(--grn);color:#062}
+.btn:disabled{opacity:.4}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--card2);margin:8px 0;cursor:pointer}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:700}
+.step.done .n{background:var(--grn);color:#042}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.zh{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
+.big{font-size:110px;line-height:1.1;text-align:center;margin:10px 0}
+.py{color:var(--gold);font-size:22px;text-align:center}
+.mean{font-size:22px;text-align:center;font-weight:700}
+.hook{background:#2a2312;border:1px solid #5a4a1d;border-radius:12px;padding:10px 12px;margin:10px 0}
+.ex{background:var(--card2);border-radius:12px;padding:10px 12px}
+.spk{background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:4px 10px;cursor:pointer;font-size:15px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;background:var(--card2);border:2px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;font-size:18px;cursor:pointer}
+.opt.zhopt{font-size:30px;text-align:center}
+.opt.ok{border-color:var(--grn);background:#12321f}.opt.bad{border-color:var(--red);background:#3a1416}
+.prog{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--grn);width:0}
+.prompt{font-size:46px;text-align:center;margin:10px 0}
+.prompt.s{font-size:30px}
+.explain{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card2)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+input[type=search]{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:16px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;padding:8px;border-radius:12px;background:var(--card2);border:2px solid var(--line);margin:4px;cursor:pointer}
+.chip b{font-size:30px;font-weight:500}.chip span{font-size:11px;color:var(--mut)}
+.chip.known{border-color:var(--grn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dlg{font-size:22px;line-height:1.9}
+.dlg .who{color:var(--blue);font-weight:700}
+.pat{font-size:18px;background:var(--card2);border-radius:10px;padding:8px 12px;display:inline-block;margin:4px 0;color:var(--gold)}
+.warn{border-color:#5a4a1d;background:#211c10}
+.tone{font-size:24px;text-align:center;padding:14px;background:var(--card2);border-radius:12px;cursor:pointer}
+.tone b{display:block;font-size:40px;color:var(--gold)}
+.hide{display:none}
+.toggle{font-size:14px;color:var(--mut);cursor:pointer;user-select:none}
+@media (max-width:600px){.big{font-size:84px}.prompt{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="logo">中文 <span>Final</span> · zero to ready</div><div class="cd" id="cd"></div></div>
+ <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script>
+/* ================== DATA ================== */
+// The 69 must-know characters: the official "no pinyin" list for the final (+ 一二三).
+// [chars, pinyin, meaning, hook, exampleZh, examplePy, exampleEn]
+const PACKS = [
+ {id:'p1',name:'People & pointing',items:[
+  ['我','wǒ','I, me','A hand holding a spear: "ME, with my weapon". Starts most sentences.','我是法国人。','Wǒ shì Fǎguórén.','I am French.'],
+  ['你','nǐ','you','Left side 亻 = person. "That person in front of me = YOU". 你好 = hello.','你好！','Nǐ hǎo!','Hello!'],
+  ['他','tā','he, him','亻 person on the left = a man. Same sound as 她.','他是我的老师。','Tā shì wǒ de lǎoshī.','He is my teacher.'],
+  ['她','tā','she, her','Left side 女 = woman. So 她 = SHE.','她是中国人。','Tā shì Zhōngguórén.','She is Chinese.'],
+  ['们','men','plural (-s) for people','亻 person + 门 door: many people at the door. 我们 we, 你们 you all, 他们 they.','我们是学生。','Wǒmen shì xuéshēng.','We are students.'],
+  ['的','de',"'s (possession)",'Like English "\'s". 我的 = my, 你的 = your, 老师的书 = the teacher\'s book.','这是我的书。','Zhè shì wǒ de shū.','This is my book.'],
+  ['这','zhè','this','Has the "walking" stroke at bottom-left (辶): something close you walk to. THIS one.','这是什么？','Zhè shì shénme?','What is this?'],
+  ['那','nà','that','Ear-shape ⻏ on the right. Careful: 哪 (which) = 口 mouth + 那. No mouth = THAT.','那是我的朋友。','Nà shì wǒ de péngyou.','That is my friend.']]},
+ {id:'p2',name:'Numbers',items:[
+  ['一','yī','one','1 line.','一本书','yì běn shū','one book'],
+  ['二','èr','two','2 lines.','二月','èr yuè','February (month 2)'],
+  ['三','sān','three','3 lines.','三月三号','sān yuè sān hào','March 3rd'],
+  ['四','sì','four','A box with 2 legs inside. Looks like a window with 4 corners.','四个朋友','sì ge péngyou','four friends'],
+  ['五','wǔ','five','Like a "5" lying on its side with a lid on top.','五块钱','wǔ kuài qián','5 kuai (money)'],
+  ['六','liù','six','A little man with a hat and two legs spread.','六月','liù yuè','June'],
+  ['七','qī','seven','Looks like an upside-down 7 (or a 7 with a line through).','七月七号','qī yuè qī hào','July 7th'],
+  ['八','bā','eight','Two lines going apart like a roof: 八. Lucky number in China.','八块钱','bā kuài qián','8 kuai'],
+  ['九','jiǔ','nine','Looks like 力 with a curly hook. Sounds like "jo".','我九岁。','Wǒ jiǔ suì.','I am 9 years old.'],
+  ['十','shí','ten','A cross +. 十一 = 11, 二十 = 20, 九十九 = 99.','十月十号','shí yuè shí hào','October 10th'],
+  ['两','liǎng','two (of something)','Use 两 before a measure word: 两个 (two of them), never 二个.','我有两个孩子。','Wǒ yǒu liǎng ge háizi.','I have two kids.']]},
+ {id:'p3',name:'Question words + not/also/very',items:[
+  ['吗','ma','? (yes/no question)','口 mouth + 马 horse. Put at the END of a sentence to make it a yes/no question.','你是学生吗？','Nǐ shì xuéshēng ma?','Are you a student?'],
+  ['谁','shéi','who','讠 = speech. "Who is talking?"','她是谁？','Tā shì shéi?','Who is she?'],
+  ['哪','nǎ','which','口 mouth + 那 (that). A mouth asking "which one?". 哪国人 = which nationality.','你是哪国人？','Nǐ shì nǎ guó rén?','What nationality are you?'],
+  ['什么','shénme','what','Comes where the answer goes: 你叫什么? → 我叫 Malone.','你叫什么名字？','Nǐ jiào shénme míngzi?','What is your name?'],
+  ['多少','duōshǎo','how much / how many','多 many + 少 few = "how many?". 多少钱 = how much money?','这个多少钱？','Zhège duōshǎo qián?','How much is this?'],
+  ['几','jǐ','how many (small number)','Looks like a little table. Used for small numbers, dates and days: 几岁, 几月几号, 星期几.','今天几月几号？','Jīntiān jǐ yuè jǐ hào?','What is the date today?'],
+  ['不','bù','not, no','Goes BEFORE the verb/adjective: 我不是, 我不爱, 不好.','我不是老师。','Wǒ bú shì lǎoshī.','I am not a teacher.'],
+  ['也','yě','also, too','Goes before the verb: 我也是 = me too.','我也是学生。','Wǒ yě shì xuéshēng.','I am also a student.'],
+  ['很','hěn','very','Goes before adjectives: 很好 very good, 很大 very big.','我很好。','Wǒ hěn hǎo.','I am very well.']]},
+ {id:'p4',name:'Verbs 1',items:[
+  ['是','shì','to be (am/is/are)','Sun 日 on top of a "correct" foot: "it IS true". Only between two nouns: 我是学生.','我是学生。','Wǒ shì xuéshēng.','I am a student.'],
+  ['有','yǒu','to have / there is','A hand holding meat (月): you HAVE food. Negative = 没有 (never 不有).','我有朋友。','Wǒ yǒu péngyou.','I have friends.'],
+  ['叫','jiào','to be called','口 mouth: you call out a name. 我叫 Malone.','我叫小玲。','Wǒ jiào Xiǎolíng.','My name is Xiaoling.'],
+  ['会','huì','can (know how to)','A roof over 云: a skill you learned. 会说 = can speak, 会做 = can cook/do.','我会说中文。','Wǒ huì shuō Zhōngwén.','I can speak Chinese.'],
+  ['说','shuō','to speak, say','讠 on the left = speech radical (words/talking).','请说汉语。','Qǐng shuō Hànyǔ.','Please speak Chinese.'],
+  ['做','zuò','to do, to make (cook)','亻 person + 故: a person DOING something. 做菜 = cook.','你会做中国菜吗？','Nǐ huì zuò Zhōngguó cài ma?','Can you cook Chinese food?']]},
+ {id:'p5',name:'Verbs 2',items:[
+  ['学','xué','to study, learn','A child 子 under a roof: a kid at school. 学习 = study, 学生 = student, 学校 = school.','我学汉语。','Wǒ xué Hànyǔ.','I study Chinese.'],
+  ['看','kàn','to look, watch, read','A hand 手 over an eye 目: shading your eyes to LOOK. 看书 = read.','我看书。','Wǒ kàn shū.','I read (a book).'],
+  ['想','xiǎng','to want, would like','Heart 心 at the bottom: what your heart wants. 我想 + verb.','我想去中国。','Wǒ xiǎng qù Zhōngguó.','I want to go to China.'],
+  ['吃','chī','to eat','口 mouth on the left = eat. 好吃 = delicious.','你想吃什么？','Nǐ xiǎng chī shénme?','What do you want to eat?'],
+  ['买','mǎi','to buy','Looks like a shopping bag with stuff on top. Sounds like "my": "MY stuff, I BUY".','我想买书。','Wǒ xiǎng mǎi shū.','I want to buy books.'],
+  ['去','qù','to go','Earth 土 on top of a little 厶: leaving the ground to GO.','明天我去学校。','Míngtiān wǒ qù xuéxiào.','Tomorrow I go to school.']]},
+ {id:'p6',name:'Nouns: countries & people',items:[
+  ['人','rén','person','A person walking on two legs. Country + 人 = nationality: 法国人 French person.','我是法国人。','Wǒ shì Fǎguórén.','I am French.'],
+  ['中国','Zhōngguó','China','中 = a line through the middle of a box: the MIDDLE. 国 = country (border box). "Middle Kingdom".','我想去中国。','Wǒ xiǎng qù Zhōngguó.','I want to go to China.'],
+  ['法国','Fǎguó','France','法 has water drops 氵 on the left. 国 = country.','法国很美。','Fǎguó hěn měi.','France is beautiful.'],
+  ['中文','Zhōngwén','Chinese language','文 = writing / language. 中文 = Chinese.','你会说中文吗？','Nǐ huì shuō Zhōngwén ma?','Can you speak Chinese?'],
+  ['汉语','Hànyǔ','Chinese language','Same meaning as 中文. 语 has 讠 = speech.','我学汉语。','Wǒ xué Hànyǔ.','I study Chinese.'],
+  ['老师','lǎoshī','teacher','老 = old (wise). An older wise person = teacher.','她是我的老师。','Tā shì wǒ de lǎoshī.','She is my teacher.'],
+  ['学生','xuésheng','student','学 study + 生 life/born. Someone who studies.','我是学生。','Wǒ shì xuésheng.','I am a student.']]},
+ {id:'p7',name:'Nouns: things + measure words',items:[
+  ['朋友','péngyou','friend','朋 = two moons side by side (月月): two friends together.','他是我的朋友。','Tā shì wǒ de péngyou.','He is my friend.'],
+  ['家','jiā','home, family','A pig 豕 under a roof 宀: in old China a home had a pig.','我家有五口人。','Wǒ jiā yǒu wǔ kǒu rén.','There are 5 people in my family.'],
+  ['学校','xuéxiào','school','学 study + 校 (wood 木 on the left).','我去学校。','Wǒ qù xuéxiào.','I go to school.'],
+  ['书','shū','book','Looks like a brush writing a page. 看书 = read a book.','这是什么书？','Zhè shì shénme shū?','What book is this?'],
+  ['钱','qián','money','钅 on the left = metal: coins = MONEY. 多少钱 = how much?','你有钱吗？','Nǐ yǒu qián ma?','Do you have money?'],
+  ['口','kǒu','mouth; measure word for family members','A square = an open mouth. 我家有五口人 = 5 mouths to feed.','你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','How many people are in your family?'],
+  ['个','gè','general measure word','A little person standing alone: one "piece". 一个, 两个, 几个.','我有三个朋友。','Wǒ yǒu sān ge péngyou.','I have three friends.'],
+  ['岁','suì','years old','Mountain 山 on top: getting older like a mountain. Number + 岁.','我十九岁。','Wǒ shíjiǔ suì.','I am 19.'],
+  ['本','běn','measure word for books','A tree 木 with a line at the root. 一本书 = one book.','我有一本书。','Wǒ yǒu yì běn shū.','I have one book.']]},
+ {id:'p8',name:'Time & place',items:[
+  ['年','nián','year','今年 = this year, 明年 = next year.','我今年十九岁。','Wǒ jīnnián shíjiǔ suì.','I am 19 this year.'],
+  ['月','yuè','month (moon)','Picture of a moon. Number + 月 = month: 十二月 = December.','十二月三号','shí\'èr yuè sān hào','December 3rd'],
+  ['日','rì','day (sun)','Picture of the sun. 生日 = birthday. 星期日 = Sunday. 日本 = Japan.','星期日','xīngqīrì','Sunday'],
+  ['今天','jīntiān','today','今 = now + 天 = day. 明天 tomorrow, 昨天 yesterday.','今天星期四。','Jīntiān xīngqīsì.','Today is Thursday.'],
+  ['星期','xīngqī','week','星期 + number = day: 星期一 Monday ... 星期六 Saturday, 星期日/天 Sunday.','明天星期几？','Míngtiān xīngqī jǐ?','What day is tomorrow?'],
+  ['上','shàng','up, above, on','Stroke pointing UP above the line. 上午 = morning (before noon).','上午','shàngwǔ','morning'],
+  ['下','xià','down, below','Stroke pointing DOWN below the line. 下午 = afternoon.','下午好！','Xiàwǔ hǎo!','Good afternoon!']]},
+ {id:'p9',name:'Describing words',items:[
+  ['好','hǎo','good','Woman 女 + child 子 = GOOD. 你好 = hello.','你好吗？','Nǐ hǎo ma?','How are you?'],
+  ['大','dà','big','A person spreading their arms wide: BIG.','中国很大。','Zhōngguó hěn dà.','China is big.'],
+  ['小','xiǎo','small, little','Three small strokes: tiny. 小玲 = "little Ling".','我的学校很小。','Wǒ de xuéxiào hěn xiǎo.','My school is small.'],
+  ['老','lǎo','old','An old man with a cane. 老师 = teacher.','老师很忙。','Lǎoshī hěn máng.','The teacher is busy.'],
+  ['美','měi','beautiful','A big 大 sheep 羊 = beautiful. 美国 = USA ("beautiful country").','法国很美。','Fǎguó hěn měi.','France is beautiful.'],
+  ['好吃','hǎochī','delicious','好 good + 吃 eat = "good to eat".','法国菜很好吃。','Fǎguó cài hěn hǎochī.','French food is delicious.']]}
+];
+const CORE = PACKS.flatMap(p=>p.items.map(a=>({zh:a[0],py:a[1],en:a[2],hook:a[3],exZh:a[4],exPy:a[5],exEn:a[6],pack:p.id})));
+
+// Full Lessons 1-24 vocab list (official) + extra words seen in class slides
+const VOCAB_RAW = `你好|nǐ hǎo|hello|Phrases
+再见|zàijiàn|goodbye|Phrases
+欢迎|huānyíng|welcome|Phrases
+早上好|zǎoshang hǎo|good morning|Phrases
+下午好|xiàwǔ hǎo|good afternoon|Phrases
+晚上好|wǎnshang hǎo|good evening|Phrases
+请进|qǐng jìn|please come in|Phrases
+请坐|qǐng zuò|please sit down|Phrases
+很高兴认识你|hěn gāoxìng rènshi nǐ|nice to meet you|Phrases
+谢谢|xièxie|thank you|Phrases
+不客气|bú kèqi|you're welcome|Phrases
+对不起|duìbuqǐ|sorry|Phrases
+没关系|méi guānxi|it doesn't matter|Phrases
+我|wǒ|I, me|Pronouns
+你|nǐ|you|Pronouns
+您|nín|you (polite)|Pronouns
+他|tā|he, him|Pronouns
+她|tā|she, her|Pronouns
+我们|wǒmen|we, us|Pronouns
+你们|nǐmen|you (plural)|Pronouns
+他们|tāmen|they (male/mixed)|Pronouns
+她们|tāmen|they (female)|Pronouns
+这|zhè|this|Pronouns
+那|nà|that|Pronouns
+和|hé|and|Pronouns
+什么|shénme|what|Questions
+谁|shéi|who|Questions
+哪|nǎ|which|Questions
+几|jǐ|how many|Questions
+多大|duō dà|how old|Questions
+多少|duōshǎo|how many, how much|Questions
+怎么|zěnme|how|Questions
+一|yī|one|Numbers
+二|èr|two|Numbers
+三|sān|three|Numbers
+四|sì|four|Numbers
+五|wǔ|five|Numbers
+六|liù|six|Numbers
+七|qī|seven|Numbers
+八|bā|eight|Numbers
+九|jiǔ|nine|Numbers
+十|shí|ten|Numbers
+两|liǎng|two (of sth)|Numbers
+位|wèi|measure word (people, polite)|Measure words
+口|kǒu|measure word (family members); mouth|Measure words
+个|gè|general measure word|Measure words
+本|běn|measure word (books)|Measure words
+岁|suì|years old|Measure words
+块|kuài|kuai (unit of money)|Measure words
+不|bù|not, no|Adverbs
+也|yě|also, too|Adverbs
+很|hěn|very|Adverbs
+真|zhēn|really|Adverbs
+没|méi|not (negates 有)|Adverbs
+好|hǎo|good|Adjectives
+高兴|gāoxìng|glad, happy|Adjectives
+贵|guì|expensive; honorable|Adjectives
+大|dà|big|Adjectives
+小|xiǎo|small|Adjectives
+多|duō|many, much|Adjectives
+少|shǎo|few, little|Adjectives
+好吃|hǎochī|delicious|Adjectives
+美|měi|beautiful|Adjectives
+老|lǎo|old|Adjectives
+晚|wǎn|late|Adjectives
+忙|máng|busy|Adjectives
+的|de|'s (possession)|Particles
+了|le|change / past|Particles
+吗|ma|yes/no question|Particles
+呢|ne|what about...?|Particles
+一下|yíxià|a bit, a while|Time
+今年|jīnnián|this year|Time
+今天|jīntiān|today|Time
+明年|míngnián|next year|Time
+明天|míngtiān|tomorrow|Time
+昨天|zuótiān|yesterday|Time
+上午|shàngwǔ|morning (before noon)|Time
+下午|xiàwǔ|afternoon|Time
+年|nián|year|Time
+月|yuè|month|Time
+日|rì|day|Time
+号|hào|day (date)|Time
+天|tiān|day; sky|Time
+星期|xīngqī|week|Time
+中国|Zhōngguó|China|Countries
+法国|Fǎguó|France|Countries
+美国|Měiguó|USA|Countries
+英国|Yīngguó|UK|Countries
+日本|Rìběn|Japan|Countries
+中文|Zhōngwén|Chinese language|Countries
+汉语|Hànyǔ|Chinese language|Countries
+法文|Fǎwén|French language|Countries
+法语|Fǎyǔ|French language|Countries
+英文|Yīngwén|English language|Countries
+英语|Yīngyǔ|English language|Countries
+日文|Rìwén|Japanese language|Countries
+日语|Rìyǔ|Japanese language|Countries
+先生|xiānsheng|Mr.|Nouns
+女士|nǚshì|Madam|Nouns
+小姐|xiǎojiě|Miss|Nouns
+早上|zǎoshang|morning|Nouns
+晚上|wǎnshang|evening|Nouns
+公司|gōngsī|company|Nouns
+名片|míngpiàn|business card|Nouns
+姓|xìng|surname; to be surnamed|Nouns
+名字|míngzi|name|Nouns
+经理|jīnglǐ|manager|Nouns
+同事|tóngshì|colleague|Nouns
+老师|lǎoshī|teacher|Nouns
+学生|xuésheng|student|Nouns
+同学|tóngxué|classmate|Nouns
+朋友|péngyou|friend|Nouns
+孩子|háizi|child, kid|Nouns
+儿子|érzi|son|Nouns
+女儿|nǚ'ér|daughter|Nouns
+爸爸|bàba|dad|Nouns
+妈妈|māma|mom|Nouns
+家|jiā|family, home|Nouns
+菜|cài|dish, food, cuisine|Nouns
+学校|xuéxiào|school|Nouns
+公园|gōngyuán|park|Nouns
+书|shū|book|Nouns
+米饭|mǐfàn|rice|Nouns
+茶|chá|tea|Nouns
+商店|shāngdiàn|store|Nouns
+杯子|bēizi|cup|Nouns
+钱|qián|money|Nouns
+是|shì|to be|Verbs
+来|lái|to come|Verbs
+进|jìn|to enter|Verbs
+坐|zuò|to sit|Verbs
+认识|rènshi|to know (a person)|Verbs
+介绍|jièshào|to introduce|Verbs
+有|yǒu|to have|Verbs
+叫|jiào|to be called|Verbs
+说|shuō|to speak|Verbs
+会|huì|can, know how to|Verbs
+做|zuò|to do, make|Verbs
+写|xiě|to write|Verbs
+读|dú|to read aloud|Verbs
+学习|xuéxí|to study|Verbs
+请|qǐng|please|Verbs
+问|wèn|to ask|Verbs
+知道|zhīdào|to know (a fact)|Verbs
+可以|kěyǐ|can, may|Verbs
+去|qù|to go|Verbs
+回|huí|to go back|Verbs
+出差|chūchāi|business trip|Verbs
+看|kàn|to look, watch|Verbs
+看书|kàn shū|to read|Verbs
+想|xiǎng|to want|Verbs
+喝|hē|to drink|Verbs
+吃|chī|to eat|Verbs
+买|mǎi|to buy|Verbs
+休息|xiūxi|to rest|Verbs
+爱|ài|to love|Class slides
+新加坡|Xīnjiāpō|Singapore|Class slides
+鸡饭|jīfàn|chicken rice|Class slides
+水|shuǐ|water|Class slides
+好喝|hǎohē|tasty (drink)|Class slides
+生日|shēngrì|birthday|Class slides
+哪国人|nǎ guó rén|which nationality|Class slides
+您贵姓|nín guì xìng|what is your surname? (polite)|Class slides
+马马虎虎|mǎmǎhūhū|so-so|Class slides
+不谢|bú xiè|no thanks needed|Class slides
+好久不见|hǎojiǔ bú jiàn|long time no see|Class slides
+明天见|míngtiān jiàn|see you tomorrow|Class slides
+饭店|fàndiàn|restaurant|Class slides
+书店|shūdiàn|bookstore|Class slides
+哪儿|nǎr|where|Class slides
+太贵了|tài guì le|too expensive!|Class slides
+便宜一点|piányi yìdiǎn|a bit cheaper|Class slides
+一点|yìdiǎn|a bit|Class slides
+哥哥|gēge|older brother|Class slides
+姐姐|jiějie|older sister|Class slides
+弟弟|dìdi|younger brother|Class slides
+妹妹|mèimei|younger sister|Class slides`;
+const VOCAB = VOCAB_RAW.split('\n').map(l=>{const [zh,py,en,cat]=l.split('|');return {zh,py,en,cat,core:CORE.some(c=>c.zh===zh)}});
+
+// Sentences for reading & listening
+const SENT = [
+ ['我是法国人。','Wǒ shì Fǎguórén.','I am French.'],
+ ['他是我的老师。','Tā shì wǒ de lǎoshī.','He is my teacher.'],
+ ['她是中国人吗？','Tā shì Zhōngguórén ma?','Is she Chinese?'],
+ ['我不是学生。','Wǒ bú shì xuésheng.','I am not a student.'],
+ ['我也是学生。','Wǒ yě shì xuésheng.','I am also a student.'],
+ ['你叫什么名字？','Nǐ jiào shénme míngzi?','What is your name?'],
+ ['我家有五口人。','Wǒ jiā yǒu wǔ kǒu rén.','There are five people in my family.'],
+ ['我有两个中国朋友。','Wǒ yǒu liǎng ge Zhōngguó péngyou.','I have two Chinese friends.'],
+ ['我今年十九岁。','Wǒ jīnnián shíjiǔ suì.','I am 19 years old this year.'],
+ ['这是什么书？','Zhè shì shénme shū?','What book is this?'],
+ ['那是我的书。','Nà shì wǒ de shū.','That is my book.'],
+ ['她会说中文。','Tā huì shuō Zhōngwén.','She can speak Chinese.'],
+ ['我不会说汉语。','Wǒ bú huì shuō Hànyǔ.','I cannot speak Chinese.'],
+ ['我们学汉语。','Wǒmen xué Hànyǔ.','We study Chinese.'],
+ ['你会做中国菜吗？','Nǐ huì zuò Zhōngguó cài ma?','Can you cook Chinese food?'],
+ ['法国菜很好吃。','Fǎguó cài hěn hǎochī.','French food is delicious.'],
+ ['中国很大。','Zhōngguó hěn dà.','China is big.'],
+ ['我的学校很小。','Wǒ de xuéxiào hěn xiǎo.','My school is small.'],
+ ['法国很美。','Fǎguó hěn měi.','France is beautiful.'],
+ ['今天几月几号？','Jīntiān jǐ yuè jǐ hào?','What is the date today?'],
+ ['今天十二月三号。','Jīntiān shí\'èr yuè sān hào.','Today is December 3rd.'],
+ ['明天星期几？','Míngtiān xīngqī jǐ?','What day of the week is tomorrow?'],
+ ['明天星期五。','Míngtiān xīngqīwǔ.','Tomorrow is Friday.'],
+ ['我想去中国。','Wǒ xiǎng qù Zhōngguó.','I want to go to China.'],
+ ['你想吃什么？','Nǐ xiǎng chī shénme?','What do you want to eat?'],
+ ['我想买书。','Wǒ xiǎng mǎi shū.','I want to buy books.'],
+ ['这个多少钱？','Zhège duōshǎo qián?','How much is this?'],
+ ['你有钱吗？','Nǐ yǒu qián ma?','Do you have money?'],
+ ['我没有钱。','Wǒ méiyǒu qián.','I do not have money.'],
+ ['谁是你的老师？','Shéi shì nǐ de lǎoshī?','Who is your teacher?'],
+ ['你是哪国人？','Nǐ shì nǎ guó rén?','What nationality are you?'],
+ ['我看书。','Wǒ kàn shū.','I read a book.'],
+ ['星期六我去学校。','Xīngqīliù wǒ qù xuéxiào.','On Saturday I go to school.'],
+ ['我爸爸是老师。','Wǒ bàba shì lǎoshī.','My dad is a teacher.'],
+ ['你好吗？','Nǐ hǎo ma?','How are you?'],
+ ['我很好。','Wǒ hěn hǎo.','I am very well.'],
+ ['他们是我的朋友。','Tāmen shì wǒ de péngyou.','They are my friends.'],
+ ['我有一本书。','Wǒ yǒu yì běn shū.','I have one book.'],
+ ['老师很忙。','Lǎoshī hěn máng.','The teacher is very busy.'],
+ ['我明天回法国。','Wǒ míngtiān huí Fǎguó.','I go back to France tomorrow.'],
+ ['你几岁？','Nǐ jǐ suì?','How old are you? (to a child)'],
+ ['我想喝茶。','Wǒ xiǎng hē chá.','I want to drink tea.'],
+ ['我六月十号回法国。','Wǒ liù yuè shí hào huí Fǎguó.','I go back to France on June 10th.'],
+ ['你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','How many people are in your family?'],
+ ['她不是我的老师。','Tā bú shì wǒ de lǎoshī.','She is not my teacher.'],
+ ['我想去学校看书。','Wǒ xiǎng qù xuéxiào kàn shū.','I want to go to school to read.'],
+ ['他有很多钱。','Tā yǒu hěn duō qián.','He has a lot of money.'],
+ ['这是我的朋友。','Zhè shì wǒ de péngyou.','This is my friend.']
+].map(a=>({zh:a[0],py:a[1],en:a[2]}));
+
+// Question -> answer pairs (HSK1 style: pick the right reply)
+const QA = [
+ ['你叫什么名字？','我叫小玲。','What is your name? / My name is Xiaoling.'],
+ ['你是哪国人？','我是法国人。','What nationality? / I am French.'],
+ ['你家有几口人？','我家有五口人。','How many in your family? / Five people.'],
+ ['你今年多大？','我今年十九岁。','How old are you this year? / 19.'],
+ ['今天几月几号？','今天十二月三号。','What is the date? / December 3rd.'],
+ ['明天星期几？','明天星期五。','What day is tomorrow? / Friday.'],
+ ['你会说中文吗？','我会说一点。','Can you speak Chinese? / A little.'],
+ ['她是谁？','她是我的老师。','Who is she? / She is my teacher.'],
+ ['这是什么？','这是书。','What is this? / It is a book.'],
+ ['鸡饭多少钱？','五块钱。','How much is chicken rice? / 5 kuai.'],
+ ['你想吃什么？','我想吃米饭。','What do you want to eat? / Rice.'],
+ ['你想喝什么？','我想喝茶。','What do you want to drink? / Tea.'],
+ ['你忙吗？','我很忙。','Are you busy? / Very busy.'],
+ ['你有几个中国朋友？','我有两个中国朋友。','How many Chinese friends? / Two.'],
+ ['谢谢！','不客气！','Thank you! / You are welcome!'],
+ ['对不起！','没关系！','Sorry! / No problem!'],
+ ['你好吗？','我很好，你呢？','How are you? / Very well, and you?'],
+ ['您贵姓？','我姓王。','Your surname? / My surname is Wang.'],
+ ['你学习什么？','我学习汉语。','What do you study? / Chinese.'],
+ ['你想买什么？','我想买书。','What do you want to buy? / Books.'],
+ ['星期六你想做什么？','我想休息。','What do you want to do on Saturday? / Rest.'],
+ ['你的生日是几月几号？','我的生日是十月五号。','When is your birthday? / October 5th.'],
+ ['你有孩子吗？','我有一个儿子。','Do you have kids? / One son.'],
+ ['那位是谁？','那位是我的经理。','Who is that? / That is my manager.']
+].map(a=>({q:a[0],a:a[1],en:a[2]}));
+
+// Short dialogues for reading comprehension
+const DLG = [
+ {lines:[['A','你好！你叫什么名字？'],['B','我叫王小玲。你呢？'],['A','我叫马克，我是法国人。'],['B','很高兴认识你！']],
+  qs:[['What is B\'s surname?',['王 Wang','马 Ma','小 Xiao','法 Fa'],0],['Where is A from?',['France','China','USA','Japan'],0]]},
+ {lines:[['A','你家有几口人？'],['B','我家有四口人：爸爸、妈妈、哥哥和我。'],['A','你哥哥几岁？'],['B','他今年十八岁。']],
+  qs:[['How many people are in B\'s family?',['4','5','3','8'],0],['How old is B\'s brother?',['18','8','10','19'],0]]},
+ {lines:[['A','今天几月几号？'],['B','今天十月五号。'],['A','明天是我的生日！'],['B','真的吗？明天星期几？'],['A','明天星期六。']],
+  qs:[['When is A\'s birthday?',['October 6','October 5','May 10','June 6'],0],['What day is A\'s birthday?',['Saturday','Friday','Sunday','Monday'],0]]},
+ {lines:[['A','你想吃什么？'],['B','我想吃米饭。你呢？'],['A','我想喝茶。这个菜多少钱？'],['B','八块钱。']],
+  qs:[['What does B want to eat?',['rice','tea','chicken','noodles'],0],['How much is the dish?',['8 kuai','4 kuai','10 kuai','80 kuai'],0]]},
+ {lines:[['A','你会说中文吗？'],['B','我会说一点。我的老师是中国人。'],['A','你的中文真好！'],['B','谢谢！']],
+  qs:[['Who is Chinese?',['B\'s teacher','B','A','B\'s friend'],0],['What does A say about B\'s Chinese?',['It is really good','It is bad','It is so-so','B cannot speak it'],0]]},
+ {lines:[['我','星期一我去学校。星期三我看朋友。星期五我做法国菜。星期六我休息。']],
+  qs:[['What does he do on Wednesday?',['sees friends','goes to school','cooks French food','rests'],0],['What does he do on Friday?',['cooks French food','rests','sees friends','buys books'],0],['When does he rest?',['Saturday','Monday','Wednesday','Friday'],0]]},
+ {lines:[['A','那位是谁？'],['B','那位是我的经理，他姓李。'],['A','他是哪国人？'],['B','他是美国人。']],
+  qs:[['Who is that person?',['B\'s manager','B\'s teacher','B\'s dad','B\'s classmate'],0],['What nationality is he?',['American','British','French','Chinese'],0]]},
+ {lines:[['A','你想去哪儿？'],['B','我想去商店买书。'],['A','书多少钱？'],['B','二十块。太贵了！']],
+  qs:[['Where does B want to go?',['a store','school','a park','home'],0],['What does B want to buy?',['books','tea','a cup','rice'],0],['How much is it?',['20 kuai','2 kuai','12 kuai','10 kuai'],0]]}
+];
+
+const GRAMMAR = [
+ ['Basic order: Subject + Verb + Object','Same as English.','我 爱 中国。','Wǒ ài Zhōngguó.','I love China.'],
+ ['Yes/no question: add 吗 at the end','Take any sentence, put 吗 at the end, add ?','你是学生吗？','Nǐ shì xuésheng ma?','Are you a student?'],
+ ['Question words stay where the answer goes','No word order change. 你叫什么？ → 我叫 Malone.','她是谁？ → 她是小玲。','Tā shì shéi? → Tā shì Xiǎolíng.','Who is she? → She is Xiaoling.'],
+ ['Negation: 不 before the verb/adjective','不 goes right before what you negate. (不 becomes bú before a 4th tone: 不是 bú shì)','我不是老师。','Wǒ bú shì lǎoshī.','I am not a teacher.'],
+ ['有 is negated with 没 (never 不有)','没有 = not have / there is not.','我没有钱。','Wǒ méiyǒu qián.','I have no money.'],
+ ['Adjectives: Subject + 很/真/不 + adjective','NO 是 before adjectives! Say 我很忙, not 我是忙. 很 is almost automatic.','中国很大。新加坡真小！','Zhōngguó hěn dà. Xīnjiāpō zhēn xiǎo!','China is big. Singapore is really small!'],
+ ['Possession: A + 的 + B','的 = \'s. With close family 的 is often dropped: 我爸爸.','我的书 / 老师的名片','wǒ de shū / lǎoshī de míngpiàn','my book / the teacher\'s business card'],
+ ['Number + measure word + noun','You always need a measure word between a number and a noun. 2 = 两 here.','一本书 / 两个朋友 / 五口人','yì běn shū / liǎng ge péngyou / wǔ kǒu rén','one book / two friends / five people'],
+ ['几 + measure word + noun ?','Answer in the same order, replace 几 by the number.','你有几个朋友？我有八个朋友。','Nǐ yǒu jǐ ge péngyou? Wǒ yǒu bā ge péngyou.','How many friends? I have eight.'],
+ ['Time goes BEFORE the verb','(Time) + Subject + (Time) + Verb + Object. Never at the end like English.','我六月十号回法国。','Wǒ liù yuè shí hào huí Fǎguó.','I go back to France on June 10th.'],
+ ['Dates: big to small','Year 年 → month 月 → day 号. 2026年12月3号.','今天十二月三号，星期四。','Jīntiān shí\'èr yuè sān hào, xīngqīsì.','Today is Thursday, December 3rd.'],
+ ['Days of the week: 星期 + number','星期一 Mon, 二 Tue, 三 Wed, 四 Thu, 五 Fri, 六 Sat, 日/天 Sun. 星期几 = what day?','明天星期几？明天星期五。','Míngtiān xīngqī jǐ? Míngtiān xīngqīwǔ.','What day is tomorrow? Friday.'],
+ ['Age: 几岁 (child) / 多大 (adult)','Answer: number + 岁.','你今年多大？我十九岁。','Nǐ jīnnián duō dà? Wǒ shíjiǔ suì.','How old are you? 19.'],
+ ['会 + verb = can (skill)','会说 can speak, 会做 can cook.','我会说中文。','Wǒ huì shuō Zhōngwén.','I can speak Chinese.'],
+ ['想 + verb = want to','想吃, 想喝, 想去, 想买.','我想喝茶。','Wǒ xiǎng hē chá.','I want to drink tea.'],
+ ['来/去/回 + place (+ verb)','Go somewhere to do something: place first, then action.','我回法国看爸妈。','Wǒ huí Fǎguó kàn bàmā.','I go back to France to see my parents.'],
+ ['Price: … 多少钱？ → Number + 块 (钱)','块 = kuai, unit of money.','鸡饭多少钱？五块钱。','Jīfàn duōshǎo qián? Wǔ kuài qián.','How much is chicken rice? 5 kuai.'],
+ ['也 = also, before the verb','我也是 = me too.','我也是学生。','Wǒ yě shì xuésheng.','I am also a student.'],
+ ['呢 = "and you?"','Bounce the question back.','我很好，你呢？','Wǒ hěn hǎo, nǐ ne?','I am fine, and you?'],
+ ['Verb + 不 + verb = yes/no question','Another way instead of 吗.','你是不是学生？','Nǐ shì bu shì xuésheng?','Are you a student or not?']
+];
+
+/* ================== STATE ================== */
+const LS='zhfinal_v1';
+let S=JSON.parse(localStorage.getItem(LS)||'{}');
+S.known=S.known||{}; S.steps=S.steps||{}; S.best=S.best||{};
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+
+/* ================== AUDIO ================== */
+let ZHV=null;
+function pickVoice(){const v=speechSynthesis.getVoices();ZHV=v.find(x=>/zh[-_]CN/i.test(x.lang)&&/Ting|Google|Li-mu|Yu-shu|Xiaoxiao/i.test(x.name))||v.find(x=>/zh[-_]CN/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let SLOW=false;
+function say(t,rate){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[A-Z]：/g,''));u.lang='zh-CN';if(ZHV)u.voice=ZHV;u.rate=rate||(SLOW?0.55:0.8);speechSynthesis.speak(u)}
+const spk=(t,label='🔊')=>`<button class="spk" onclick='say(${JSON.stringify(t).replace(/'/g,"&#39;")})'>${label}</button>`;
+
+/* ================== HELPERS ================== */
+const $=s=>document.querySelector(s);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>sh(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function overlap(a,b){let n=0;for(const c of a)if(b.includes(c)&&/[\u4e00-\u9fff]/.test(c))n++;return n}
+function distract(pool,item,key,n=3,sim){
+ let cands=pool.filter(x=>x[key]!==item[key]);
+ if(sim)cands=sh(cands).sort((x,y)=>sim(y)-sim(x)).slice(0,8);
+ const out=[],seen=new Set([item[key]]);
+ for(const c of sh(cands)){if(!seen.has(c[key])){seen.add(c[key]);out.push(c)}if(out.length>=n)break}
+ return out;
+}
+
+/* ================== QUESTION GENERATORS ================== */
+const Q={
+ charToMean(it){const ds=distract(CORE,it,'en',3,c=>c.pack===it.pack?1:0);const opts=sh([it,...ds]);
+  return {type:'Reading: what does it mean?',prompt:`<div class="prompt zh">${it.zh}</div>`,opts:opts.map(o=>esc(o.en)),ans:opts.indexOf(it),
+   explain:`<span class="zh" style="font-size:24px">${it.zh}</span> <b>${it.py}</b> = ${esc(it.en)}. ${spk(it.zh)}<div class="small mut">${esc(it.hook)}</div>`,key:it.zh}},
+ meanToChar(it){const ds=distract(CORE,it,'zh',3,c=>c.zh.length===it.zh.length?1:0);const opts=sh([it,...ds]);
+  return {type:'Reading: pick the character',prompt:`<div class="prompt s">"${esc(it.en)}"</div>`,opts:opts.map(o=>o.zh),zhopt:true,ans:opts.indexOf(it),
+   explain:`${esc(it.en)} = <span class="zh" style="font-size:24px">${it.zh}</span> <b>${it.py}</b> ${spk(it.zh)}`,key:it.zh}},
+ listenChar(it){const pool=CORE.filter(c=>c.zh.length===it.zh.length);const ds=distract(pool,it,'zh',3);const opts=sh([it,...ds]);
+  return {type:'Listening: which character did you hear?',audio:it.zh,prompt:`<div class="prompt">${spk(it.zh,'🔊 Play')} ${spk(it.zh,'🐢')}</div>`,opts:opts.map(o=>o.zh),zhopt:true,ans:opts.indexOf(it),
+   explain:`You heard <span class="zh" style="font-size:24px">${it.zh}</span> <b>${it.py}</b> = ${esc(it.en)}`,key:it.zh}},
+ listenMean(it){const ds=distract(CORE,it,'en',3);const opts=sh([it,...ds]);
+  return {type:'Listening: what does it mean?',audio:it.zh,prompt:`<div class="prompt">${spk(it.zh,'🔊 Play')}</div>`,opts:opts.map(o=>esc(o.en)),ans:opts.indexOf(it),
+   explain:`You heard <span class="zh" style="font-size:24px">${it.zh}</span> <b>${it.py}</b> = ${esc(it.en)}`,key:it.zh}},
+ sentRead(s){const ds=distract(SENT,s,'en',3,c=>overlap(c.zh,s.zh));const opts=sh([s,...ds]);
+  return {type:'Reading: what does this sentence mean?',prompt:`<div class="prompt s zh">${s.zh}</div>`,opts:opts.map(o=>esc(o.en)),ans:opts.indexOf(s),
+   explain:`<span class="zh" style="font-size:22px">${s.zh}</span> ${spk(s.zh)}<br><b>${s.py}</b><br>${esc(s.en)}`,key:s.zh}},
+ sentListen(s){const ds=distract(SENT,s,'en',3,c=>overlap(c.zh,s.zh));const opts=sh([s,...ds]);
+  return {type:'Listening: what did they say?',audio:s.zh,prompt:`<div class="prompt">${spk(s.zh,'🔊 Play')} ${spk(s.zh,'🐢')}</div>`,opts:opts.map(o=>esc(o.en)),ans:opts.indexOf(s),
+   explain:`<span class="zh" style="font-size:22px">${s.zh}</span><br><b>${s.py}</b><br>${esc(s.en)}`,key:s.zh}},
+ qa(p){const ds=pick(QA.filter(x=>x!==p),3);const opts=sh([p,...ds]);
+  return {type:'Reading: pick the right answer to the question',prompt:`<div class="prompt s zh">${p.q} ${spk(p.q)}</div>`,opts:opts.map(o=>`<span class="zh">${o.a}</span>`),ans:opts.indexOf(p),
+   explain:`<span class="zh">${p.q} → ${p.a}</span> ${spk(p.q+'。'+p.a)}<br>${esc(p.en)}`,key:p.q}},
+ qaListen(p){const ds=pick(QA.filter(x=>x!==p),3);const opts=sh([p,...ds]);
+  return {type:'Listening: hear the question, pick the reply',audio:p.q,prompt:`<div class="prompt">${spk(p.q,'🔊 Play question')}</div>`,opts:opts.map(o=>`<span class="zh">${o.a}</span>`),ans:opts.indexOf(p),
+   explain:`Question: <span class="zh">${p.q}</span> → <span class="zh">${p.a}</span><br>${esc(p.en)}`,key:p.q}},
+ number(){return NUMQ[Math.random()*NUMQ.length|0]()},
+};
+// numbers / dates / days / prices / age
+const D=['一','二','三','四','五','六','七','八','九','十'];
+function zhNum(n){if(n<=10)return D[n-1];if(n<20)return '十'+D[n-11];const t=Math.floor(n/10),u=n%10;return D[t-1]+'十'+(u?D[u-1]:'')}
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=[['一','Monday'],['二','Tuesday'],['三','Wednesday'],['四','Thursday'],['五','Friday'],['六','Saturday'],['日','Sunday']];
+function mkNumQ(type,zhText,right,wrongs,explain,showText){const opts=sh([right,...wrongs]);
+ return {type,audio:showText?null:zhText,prompt:showText?`<div class="prompt s zh">${zhText} ${spk(zhText)}</div>`:`<div class="prompt">${spk(zhText,'🔊 Play')} ${spk(zhText,'🐢')}</div>`,opts,ans:opts.indexOf(right),explain:`<span class="zh" style="font-size:22px">${zhText}</span> = ${right}. ${explain||''}`,key:'num'}}
+const NUMQ=[
+ (show)=>{const m=1+Math.random()*12|0,d=1+Math.random()*31|0;const r=`${MON[m-1]} ${d}`;const w=new Set();
+  while(w.size<3){const c=Math.random();let mm=m,dd=d;if(c<.35)dd=(d%28)+1+(Math.random()*3|0);else if(c<.7)mm=(m%12)+1;else{mm=d<=12?d:m;dd=m}const s=`${MON[mm-1]} ${dd}`;if(s!==r)w.add(s)}
+  return mkNumQ(show?'Reading: which date?':'Listening: which date?',zhNum(m)+'月'+zhNum(d)+'号',r,[...w],'Month (月) first, then day (号).',show)},
+ (show)=>{const i=Math.random()*7|0;const w=pick(WD.filter((_,j)=>j!==i),3).map(x=>x[1]);
+  return mkNumQ(show?'Reading: which day?':'Listening: which day?','星期'+WD[i][0],WD[i][1],w,'星期 + 1..6 = Mon..Sat, 星期日/天 = Sunday.',show)},
+ (show)=>{const n=[2,3,4,5,6,7,8,9,10,12,15,18,20,25,30,45,50,60,88,99][Math.random()*20|0];const w=new Set();
+  let g=0;while(w.size<3){const c=g++<30?[n+10,Math.max(1,n-1),n+1,n*10%100||11,Math.floor(n/10)+n%10*10||13][Math.random()*5|0]:1+Math.random()*99|0;if(c!==n&&c>0&&c<100)w.add(c)}
+  return mkNumQ(show?'Reading: how much?':'Listening: how much?',zhNum(n)+'块钱',n+' kuai',[...w].map(x=>x+' kuai'),'块 = kuai (money).',show)},
+ (show)=>{const n=[5,8,9,10,11,14,16,18,19,20,21,25,30,35,40,55][Math.random()*16|0];const w=new Set();
+  let g=0;while(w.size<3){const c=g++<30?[n+1,n-1,n+10,n-10,n%10*10+Math.floor(n/10)][Math.random()*5|0]:1+Math.random()*60|0;if(c!==n&&c>0&&c<100)w.add(c)}
+  return mkNumQ(show?'Reading: how old?':'Listening: how old?','我'+zhNum(n)+'岁',n+' years old',[...w].map(x=>x+' years old'),'Number + 岁 = age.',show)},
+ (show)=>{const n=2+Math.random()*7|0;const w=new Set();while(w.size<3){const c=2+Math.random()*8|0;if(c!==n)w.add(c)}
+  const t=(n===2?'两':zhNum(n));return mkNumQ(show?'Reading: how many people?':'Listening: how many people?','我家有'+t+'口人',n+' people',[...w].map(x=>x+' people'),'口 = measure word for family members. 2 = 两 before a measure word.',show)}
+];
+
+/* ================== QUIZ RUNNER ================== */
+let QZ=null;
+function startQuiz(title,qs,opts={}){QZ={title,qs,i:0,score:0,wrong:[],done:false,timer:opts.timer||0,start:Date.now(),onEnd:opts.onEnd,id:opts.id,back:opts.back||'practice'};renderQuiz()}
+function renderQuiz(){
+ const z=QZ;const app=$('#app');
+ if(z.i>=z.qs.length){return endQuiz()}
+ const q=z.qs[z.i];
+ app.innerHTML=`<div class="row"><button class="btn sec" onclick="go('${z.back}')">← Back</button><b>${esc(z.title)}</b><span class="mut" style="margin-left:auto">${z.i+1}/${z.qs.length} · score ${z.score}</span></div>
+ <div class="prog"><i style="width:${z.i/z.qs.length*100}%"></i></div>
+ <div class="card"><div class="tag">${q.type}</div>${q.prompt}
+ <div class="opts">${q.opts.map((o,k)=>`<button class="opt ${q.zhopt?'zhopt zh':''}" data-k="${k}">${o}</button>`).join('')}</div>
+ <div id="exp"></div></div>`;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+ if(q.audio)setTimeout(()=>say(q.audio),250);
+}
+function answer(k){
+ const z=QZ,q=z.qs[z.i];if(q.answered)return;q.answered=true;
+ const bs=document.querySelectorAll('.opt');bs[q.ans].classList.add('ok');
+ if(k===q.ans){z.score++;if(q.key&&q.key!=='num'){S.known[q.key]=(S.known[q.key]||0)+1;save()}}
+ else{bs[k].classList.add('bad');z.wrong.push(q);if(q.key&&S.known[q.key])S.known[q.key]=0,save()}
+ $('#exp').innerHTML=`<div class="explain">${k===q.ans?'✅ Correct!':'❌ Not quite.'} ${q.explain}</div><button class="btn" id="nx" style="margin-top:10px">Next →</button>`;
+ $('#nx').onclick=()=>{z.i++;renderQuiz()};$('#nx').focus();
+}
+function endQuiz(){
+ const z=QZ;const pct=Math.round(z.score/z.qs.length*100);
+ if(z.id){S.best[z.id]=Math.max(S.best[z.id]||0,pct);save()}
+ if(z.onEnd)z.onEnd(pct);
+ const mins=Math.round((Date.now()-z.start)/60000);
+ $('#app').innerHTML=`<div class="card" style="text-align:center"><h1>${pct}%</h1><p>${z.score} / ${z.qs.length} correct · ${mins} min</p>
+ <p class="mut">${pct>=85?'Great, you are ready for this part.':pct>=60?'Good. Redo your mistakes once, then move on.':'Normal for a first try. Redo the mistakes, it sticks fast.'}</p>
+ ${z.wrong.length?`<button class="btn" onclick="retryWrong()">Redo my ${z.wrong.length} mistakes</button>`:''}
+ <button class="btn sec" onclick="go('${z.back}')">Back</button></div>
+ ${z.wrong.length?`<div class="card"><h3>Your mistakes</h3>${z.wrong.map(q=>`<div class="explain">${q.explain}</div>`).join('')}</div>`:''}`;
+}
+function retryWrong(){const w=QZ.wrong.map(q=>({...q,answered:false}));startQuiz(QZ.title+' (mistakes)',sh(w),{back:QZ.back})}
+
+/* ================== VIEWS ================== */
+const TABS=[['home','🏠 Start'],['tones','🎵 Pinyin'],['learn','🧠 Learn 50 chars'],['grammar','📐 Grammar'],['practice','🎯 Practice'],['mock','📝 Mock exam'],['words','📚 All words'],['cheat','⚡ Cheat sheet']];
+function nav(cur){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
+function go(v,arg){location.hash=v+(arg?'/'+arg:'');}
+window.onhashchange=route;
+function route(){window.speechSynthesis&&speechSynthesis.cancel();const [v,arg]=(location.hash.slice(1)||'home').split('/');nav(v);(VIEWS[v]||VIEWS.home)(arg);window.scrollTo(0,0)}
+
+const PLAN=[
+ ['tones','Pinyin & tones in 10 min','How to read the yellow letters and hear the 4 tones.','10 min'],
+ ['learn','The ~50 characters without pinyin','The official list for the final. 9 small packs: flashcards then a mini quiz each.','75 min'],
+ ['grammar','The 12 sentence patterns','So you can read whole sentences, not just words.','20 min'],
+ ['practice','Listening + reading drills','Numbers, dates, prices, sentences, question/answer.','30 min'],
+ ['mock','Mock exam','Mixed listening + reading. Redo your mistakes.','25 min'],
+ ['cheat','Cheat sheet (last 10 min before the room)','Read it one last time on your phone.','10 min']
+];
+const VIEWS={
+ home(){
+  const knownN=CORE.filter(c=>(S.known[c.zh]||0)>=1).length;
+  $('#app').innerHTML=`<h1>You start from zero. That is fine.</h1>
+  <div class="card warn"><b>What the exam is (from the teacher's email):</b>
+   <ul><li><b>Listening + reading</b>, closed book, <b>1h30</b>, today 18:15 (20% of your Chinese grade).</li>
+   <li>Covers <b>Lessons 1-24</b>. About <b>50 characters appear WITHOUT pinyin</b>: those are in the "Learn" tab.</li>
+   <li>Everything else may come with pinyin, so knowing how pinyin sounds helps a lot.</li></ul>
+   <div class="small mut">The exact question format was not published. Practice here mirrors the course slides and HSK1-style questions.</div></div>
+  <div class="card"><div class="row"><h3>Your 3-hour path</h3><span class="mut" style="margin-left:auto">${knownN}/${CORE.length} characters known</span></div>
+   <div class="prog"><i style="width:${knownN/CORE.length*100}%"></i></div>
+   ${PLAN.map((p,i)=>`<div class="step ${S.steps[p[0]]?'done':''}" onclick="go('${p[0]}')"><div class="n">${S.steps[p[0]]?'✓':i+1}</div><div><b>${p[1]}</b> <span class="tag">${p[3]}</span><div class="small mut">${p[2]}</div></div></div>`).join('')}
+  </div>
+  <div class="card"><h3>3 tricks that score points even if you know little</h3>
+   <ul><li><b>吗</b> at the end = yes/no question. <b>不</b> or <b>没</b> = "not". Spot them first: they flip the meaning.</li>
+   <li><b>几 / 多少 / 什么 / 谁 / 哪</b> = question words. If you see one, the answer is a number / thing / person / place.</li>
+   <li>In listening, grab the <b>numbers</b>, <b>月 (month), 号 (day), 星期 (weekday), 块 (money), 岁 (age)</b>. Write them down as you hear them.</li></ul></div>
+  <div class="card small mut">🔊 buttons read Chinese out loud (uses your computer's Chinese voice). Your progress saves in this browser. ${ZHV?'Chinese voice found ✓':'If you hear no Chinese voice, try Chrome on Mac (it has one).'}</div>`;
+ },
+ tones(){
+  const T=[['mā','妈','1st: high & flat','like singing one high note: "laaa"'],['má','麻','2nd: rising','like asking "huh?"'],['mǎ','马','3rd: dip down then up','like a doubtful "well..."'],['mà','骂','4th: falling sharply','like an angry "NO!"']];
+  const SND=[['x','like "sh" with a smile','谢谢 xièxie'],['q','like "ch" with a smile','七 qī'],['j','like "j" in jeep','几 jǐ'],['zh','like "j" in judge, tongue back','中 zhōng'],['ch','like "ch" in church','吃 chī'],['sh','like "sh"','是 shì'],['r','between English "r" and French "j"','人 rén'],['z','like "dz" in kids','做 zuò'],['c','like "ts" in cats','菜 cài'],['ü / u after j,q,x,y','French "u" (tu)','去 qù'],['e','like French "eu" (le)','了 le, 的 de'],['i after zh/ch/sh/r/z/c/s','a buzzing "rr" not "ee"','是 shì, 四 sì'],['ao','"ow" as in now','好 hǎo'],['ou','"oh"','有 yǒu'],['ian','"yen"','天 tiān']];
+  $('#app').innerHTML=`<h1>Pinyin & tones</h1>
+  <div class="card">Pinyin is the Latin spelling of Chinese sounds. Every syllable = <b>consonant + vowel + tone</b>. The tone mark on top changes the meaning: tap each one.</div>
+  <div class="grid">${T.map(t=>`<div class="tone" onclick="say('${t[1]}',0.6)"><b>${t[0]}</b><span class="zh">${t[1]}</span><div class="small">${t[2]}</div><div class="small mut">${t[3]}</div></div>`).join('')}</div>
+  <p class="small mut">No mark (ma, de, men) = neutral tone: short and light. 妈 mā = mom, 马 mǎ = horse. In the exam, tones matter mostly to tell numbers and words apart.</p>
+  <h2>Sounds that are NOT like English/French</h2>
+  <div class="card"><table><tr><th>Pinyin</th><th>Say it</th><th>Example</th></tr>${SND.map(s=>`<tr><td><b style="color:var(--gold)">${s[0]}</b></td><td>${s[1]}</td><td class="zh">${s[2]} ${spk(s[2].split(' ')[0])}</td></tr>`).join('')}</table></div>
+  <h2>Quick check</h2>
+  <div class="card">Tap 🔊, guess the tone, then reveal.<div class="grid" style="margin-top:10px">${[['是','shì','4th'],['你','nǐ','3rd'],['中','zhōng','1st'],['学','xué','2nd'],['我','wǒ','3rd'],['去','qù','4th'],['三','sān','1st'],['十','shí','2nd']].map(x=>`<div class="tone"><span onclick="say('${x[0]}',0.6)">🔊 <span class="zh">${x[0]}</span></span><div class="toggle" onclick="this.textContent='${x[1]} = ${x[2]} tone'">tap to reveal</div></div>`).join('')}</div></div>
+  <button class="btn grn" onclick="S.steps.tones=1;save();go('learn')">Done → Learn the characters</button>`;
+ },
+ learn(arg){
+  if(arg)return VIEWS.pack(arg);
+  $('#app').innerHTML=`<h1>The ~50 characters without pinyin</h1>
+  <div class="card">This is the <b>official list the teacher gave for the final</b> (plus 一二三). In the exam these show up with no pinyin, so you must recognise them by sight. Do the packs in order: flashcards, then the mini quiz. Green border = you got it right in a quiz.</div>
+  ${PACKS.map((p,i)=>{const k=p.items.filter(a=>(S.known[a[0]]||0)>=1).length;return `<div class="card"><div class="row"><h3>${i+1}. ${p.name}</h3><span class="tag">${k}/${p.items.length}</span>${S.best[p.id]!=null?`<span class="tag">quiz ${S.best[p.id]}%</span>`:''}
+   <span style="margin-left:auto"><button class="btn" onclick="go('learn','${p.id}')">Flashcards</button><button class="btn sec" onclick="packQuiz('${p.id}')">Quiz</button></span></div>
+   <div>${p.items.map(a=>`<span class="chip ${(S.known[a[0]]||0)>=1?'known':''}" onclick="say('${a[0]}')"><b class="zh">${a[0]}</b><span>${esc(a[2]).slice(0,16)}</span></span>`).join('')}</div></div>`}).join('')}
+  <button class="btn grn" onclick="allCharsQuiz()">Big quiz on all ${CORE.length}</button>`;
+ },
+ pack(id){
+  const p=PACKS.find(x=>x.id===id);const items=CORE.filter(c=>c.pack===id);
+  let queue=[...items],shown=false,cur=null,round=0;
+  function next(){if(!queue.length){return finish()}cur=queue.shift();shown=false;draw()}
+  function draw(){
+   $('#app').innerHTML=`<div class="row"><button class="btn sec" onclick="go('learn')">← Packs</button><b>${p.name}</b><span class="mut" style="margin-left:auto">${queue.length+1} cards left</span></div>
+   <div class="card" style="text-align:center">
+    <div class="big zh">${cur.zh}</div>
+    <div id="back" class="${shown?'':'hide'}">
+     <div class="py">${cur.py} ${spk(cur.zh)}</div><div class="mean">${esc(cur.en)}</div>
+     <div class="hook" style="text-align:left">💡 ${esc(cur.hook)}</div>
+     <div class="ex" style="text-align:left"><span class="zh" style="font-size:22px">${cur.exZh}</span> ${spk(cur.exZh)}<br><span style="color:var(--gold)">${cur.exPy}</span><br><span class="mut">${esc(cur.exEn)}</span></div>
+    </div>
+    <div style="margin-top:14px">${shown?`<button class="btn sec" id="again">😕 Again</button><button class="btn grn" id="got">✅ Got it</button>`:`<button class="btn" id="flip">Show meaning</button>`}</div>
+    <div class="small mut" style="margin-top:6px">Try to guess first. Say it out loud.</div>
+   </div>`;
+   if(!shown)$('#flip').onclick=()=>{shown=true;draw();say(cur.zh)};
+   else{$('#again').onclick=()=>{queue.splice(Math.min(2,queue.length),0,cur);next()};$('#got').onclick=()=>next()}
+  }
+  function finish(){$('#app').innerHTML=`<div class="card" style="text-align:center"><h2>Pack done: ${p.name}</h2><p>Now lock it in with the quiz (no pinyin, like the exam).</p><button class="btn" onclick="packQuiz('${id}')">Start quiz</button><button class="btn sec" onclick="go('learn')">Back to packs</button></div>`}
+  next();
+ },
+ grammar(){
+  $('#app').innerHTML=`<h1>Sentence patterns (Lessons 1-24)</h1><div class="card">Chinese grammar is simple: no conjugation, no plural, no tenses. Word ORDER does the job. These are all the patterns from the slides.</div>
+  ${GRAMMAR.map((g,i)=>`<div class="card"><h3>${i+1}. ${esc(g[0])}</h3><div class="mut">${esc(g[1])}</div><div class="pat zh">${g[2]} ${spk(g[2].replace(/[→/]/g,'，'))}</div><div style="color:var(--gold)">${g[3]}</div><div>${esc(g[4])}</div></div>`).join('')}
+  <button class="btn grn" onclick="S.steps.grammar=1;save();startQuiz('Sentence reading',pick(SENT,15).map(Q.sentRead),{back:'grammar',id:'grammarq'})">Test: read 15 sentences</button>`;
+ },
+ practice(){
+  const M=[
+   ['Character → meaning','Exam core: see a character, no pinyin.',()=>pick(CORE,20).map(Q.charToMean)],
+   ['Meaning → character','Find the character for an English word.',()=>pick(CORE,20).map(Q.meanToChar)],
+   ['🎧 Hear a word → character','Listening: which character was said?',()=>pick(CORE,15).map(Q.listenChar)],
+   ['🎧 Hear a word → meaning','Listening: what does it mean?',()=>pick(CORE,15).map(Q.listenMean)],
+   ['🎧 Numbers, dates, prices, ages','The most common listening points.',()=>Array.from({length:15},()=>NUMQ[Math.random()*NUMQ.length|0](false))],
+   ['Read dates, prices, days','Same, but written in characters.',()=>Array.from({length:12},()=>NUMQ[Math.random()*NUMQ.length|0](true))],
+   ['Read a sentence','Characters only → pick the translation.',()=>pick(SENT,15).map(Q.sentRead)],
+   ['🎧 Hear a sentence','Listen → pick the translation.',()=>pick(SENT,12).map(Q.sentListen)],
+   ['Question → right answer','HSK1 classic: match the reply.',()=>pick(QA,12).map(Q.qa)],
+   ['🎧 Hear a question → reply','Listening version.',()=>pick(QA,10).map(Q.qaListen)],
+   ['Read a dialogue','Short dialogues + questions.',()=>dlgQs(4)]
+  ];
+  window._M=M;
+  $('#app').innerHTML=`<h1>Practice drills</h1><div class="card row"><label class="toggle"><input type="checkbox" ${SLOW?'checked':''} onchange="SLOW=this.checked"> Slow audio</label><span class="small mut">Tip: do each drill until you get 85%+.</span></div>
+  <div class="grid">${M.map((m,i)=>`<div class="card"><h3>${m[0]}</h3><div class="small mut">${m[1]}</div>${S.best['m'+i]!=null?`<span class="tag">best ${S.best['m'+i]}%</span>`:''}<br><button class="btn" onclick="S.steps.practice=1;save();startQuiz(_M[${i}][0],_M[${i}][2](),{id:'m${i}'})">Start</button></div>`).join('')}</div>`;
+ },
+ mock(){
+  $('#app').innerHTML=`<h1>Mock exam</h1><div class="card">40 questions: <b>Part 1 listening (15)</b> then <b>Part 2 reading (25)</b>, no pinyin on the characters. Audio plays automatically; replay as much as you want (in the real exam you may hear it only once or twice). Target: 80%.</div>
+  ${S.best.mock!=null?`<div class="card">Best score so far: <b>${S.best.mock}%</b></div>`:''}
+  <button class="btn" onclick="startMock()">Start mock exam</button>`;
+ },
+ words(){
+  $('#app').innerHTML=`<h1>All words, Lessons 1-24</h1><div class="card"><input type="search" id="q" placeholder="Search Chinese, pinyin or English..."><div class="row" style="margin-top:8px"><label class="toggle"><input type="checkbox" id="onlycore"> Only the no-pinyin list (★)</label></div></div><div class="card"><table id="tb"></table></div>`;
+  const draw=()=>{const q=$('#q').value.toLowerCase().trim(),oc=$('#onlycore').checked;
+   const rows=VOCAB.filter(v=>(!oc||v.core)&&(!q||v.zh.includes(q)||v.py.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q.normalize('NFD').replace(/[\u0300-\u036f]/g,''))||v.en.toLowerCase().includes(q)));
+   let cat='';$('#tb').innerHTML=rows.map(v=>{const h=v.cat!==cat?`<tr><th colspan="4">${v.cat}</th></tr>`:'';cat=v.cat;return h+`<tr><td class="zh" style="font-size:24px">${v.zh}${v.core?' <span style="color:var(--gold);font-size:13px">★</span>':''}</td><td style="color:var(--gold)">${v.py}</td><td>${esc(v.en)}</td><td>${spk(v.zh)}</td></tr>`}).join('')||'<tr><td>No match</td></tr>'};
+  $('#q').oninput=draw;$('#onlycore').onchange=draw;draw();
+ },
+ cheat(){
+  S.steps.cheat=1;save();
+  $('#app').innerHTML=`<h1>Cheat sheet</h1>
+  <div class="card"><h3>The no-pinyin characters</h3><table>${PACKS.map(p=>`<tr><th colspan="2">${p.name}</th></tr>`+p.items.map(a=>`<tr><td class="zh" style="font-size:24px;width:90px">${a[0]}</td><td><span style="color:var(--gold)">${a[1]}</span> · ${esc(a[2])}</td></tr>`).join('')).join('')}</table></div>
+  <div class="card"><h3>Look-alikes to NOT mix up</h3><table>
+   <tr><td class="zh" style="font-size:24px">那 / 哪</td><td>that / which (哪 has a mouth 口 = question)</td></tr>
+   <tr><td class="zh" style="font-size:24px">他 / 她</td><td>he (亻person) / she (女 woman)</td></tr>
+   <tr><td class="zh" style="font-size:24px">人 / 八 / 大</td><td>person / eight / big</td></tr>
+   <tr><td class="zh" style="font-size:24px">日 / 月 / 目</td><td>day (sun) / month (moon) / (eye, inside 看)</td></tr>
+   <tr><td class="zh" style="font-size:24px">上 / 下</td><td>up (above) / down (below)</td></tr>
+   <tr><td class="zh" style="font-size:24px">学 / 字 / 子</td><td>study / character (名字 name) / child</td></tr>
+   <tr><td class="zh" style="font-size:24px">几 / 九</td><td>how many / nine</td></tr>
+   <tr><td class="zh" style="font-size:24px">天 / 大 / 太</td><td>day / big / too (太贵了)</td></tr>
+   <tr><td class="zh" style="font-size:24px">二 / 两</td><td>2 when counting / 2 before a measure word (两个)</td></tr>
+   <tr><td class="zh" style="font-size:24px">不 / 没</td><td>not / not (only with 有: 没有)</td></tr>
+  </table></div>
+  <div class="card"><h3>Question words → what the answer is</h3><table>
+   <tr><td class="zh">什么</td><td>what → a thing / a name</td></tr><tr><td class="zh">谁</td><td>who → a person</td></tr><tr><td class="zh">哪国人</td><td>which country → nationality</td></tr>
+   <tr><td class="zh">几</td><td>how many (small) → a number, date, weekday, age</td></tr><tr><td class="zh">多少钱</td><td>how much → … 块</td></tr><tr><td class="zh">多大</td><td>how old → … 岁</td></tr><tr><td class="zh">怎么</td><td>how (怎么说 how do you say)</td></tr><tr><td class="zh">吗 / 呢</td><td>yes/no ? / and you?</td></tr></table></div>
+  <div class="card"><h3>Numbers & time</h3>
+   <p class="zh" style="font-size:20px">一1 二2 三3 四4 五5 六6 七7 八8 九9 十10 · 十一11 二十20 九十九99</p>
+   <p>Date: <span class="zh">十二月三号</span> = Dec 3 (month first). Week: <span class="zh">星期一</span> Mon … <span class="zh">星期六</span> Sat, <span class="zh">星期日/天</span> Sun.</p>
+   <p><span class="zh">昨天 今天 明天</span> = yesterday, today, tomorrow · <span class="zh">今年 明年</span> = this year, next year · <span class="zh">上午 下午 晚上</span> = morning, afternoon, evening</p></div>
+  <div class="card"><h3>Patterns</h3><p class="zh">我是… · 我不是… · …吗？ · 我很好 (no 是 before adjectives) · 我的书 · 两个朋友 · 我家有五口人 · 我会说中文 · 我想去… · 我六月十号回法国 (time before verb) · 多少钱？五块钱</p></div>`;
+ }
+};
+function packQuiz(id){const items=CORE.filter(c=>c.pack===id);const qs=sh([...items.map(Q.charToMean),...pick(items,Math.min(4,items.length)).map(Q.meanToChar),...pick(items,Math.min(3,items.length)).map(Q.listenChar)]);
+ startQuiz('Quiz: '+PACKS.find(p=>p.id===id).name,qs,{back:'learn',id})}
+function allCharsQuiz(){startQuiz('All characters',sh(CORE).map(Q.charToMean),{back:'learn',id:'allchars',onEnd:p=>{if(p>=70){S.steps.learn=1;save()}}})}
+function dlgQs(n){const out=[];for(const d of pick(DLG,n)){const html=`<div class="dlg zh" style="text-align:left">${d.lines.map(l=>`<div><span class="who">${l[0]}：</span>${l[1]}</div>`).join('')}</div><div style="text-align:left">${spk(d.lines.map(l=>l[1]).join(''),'🔊 Listen to the dialogue')}</div>`;
+ for(const q of d.qs){const right=q[1][q[2]];const opts=sh(q[1]);out.push({type:'Reading: dialogue',prompt:html+`<h3 style="margin-top:12px">${esc(q[0])}</h3>`,opts:opts.map(esc),ans:opts.indexOf(right),explain:`Answer: ${esc(right)}.<br><span class="small mut">${d.lines.map(l=>l[1]).join(' ')}</span>`,key:null})}}return out}
+function startMock(){
+ const L=[...pick(CORE,5).map(Q.listenChar),...pick(SENT,4).map(Q.sentListen),...Array.from({length:4},()=>NUMQ[Math.random()*NUMQ.length|0](false)),...pick(QA,2).map(Q.qaListen)];
+ const R=[...sh([...pick(CORE,8).map(Q.charToMean),...pick(CORE,3).map(Q.meanToChar)]),...pick(SENT,5).map(Q.sentRead),...pick(QA,4).map(Q.qa),...dlgQs(2).slice(0,3),...Array.from({length:2},()=>NUMQ[Math.random()*NUMQ.length|0](true))];
+ L.forEach(q=>q.type='Part 1 · '+q.type);R.forEach(q=>q.type='Part 2 · '+q.type);
+ startQuiz('Mock exam',[...L,...R],{back:'mock',id:'mock',onEnd:p=>{S.steps.mock=1;save()}});
+}
+
+/* countdown to 18:15 Singapore time today */
+function tick(){const now=new Date();const sg=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Singapore'}));const t=new Date(sg);t.setHours(18,15,0,0);let d=t-sg;
+ $('#cd').textContent=d>0?`Exam in ${Math.floor(d/3600000)}h ${String(Math.floor(d%3600000/60000)).padStart(2,'0')}m`:(d>-5400000?'Exam in progress. 加油!':'加油 jiāyóu!')}
+tick();setInterval(tick,30000);
+route();
+</script>
+</body>
+</html>
