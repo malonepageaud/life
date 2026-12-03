@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chinese Final - Zero to Ready</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1115;--card:#181b22;--card2:#20242d;--line:#2c313c;--txt:#eef0f4;--mut:#9aa3b2;--red:#e5484d;--gold:#f5b942;--grn:#3ecf8e;--blue:#5aa9ff}
 *{box-sizing:border-box}
@@ -28,7 +30,14 @@ h1{font-size:26px;margin:6px 0 10px}h2{font-size:20px;margin:22px 0 10px}h3{marg
 .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:700}
 .step.done .n{background:var(--grn);color:#042}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--mut);margin-right:4px}
-.zh{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
+body{--zhf:"Long Cang"}body[data-font=brush]{--zhf:"Ma Shan Zheng"}body[data-font=messy]{--zhf:"Zhi Mang Xing"}body[data-font=print]{--zhf:"Kaiti SC","STKaiti","KaiTi","Kaiti TC"}
+.zh{font-family:var(--zhf),"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+.cell{display:inline-block;width:1.2em;height:1.2em;line-height:1.2em;text-align:center;color:#1f1f1f;margin:0 3px;border:2px solid #c94a3c;border-radius:4px;vertical-align:middle;
+ background-color:#f8f3e6;background-image:linear-gradient(#e9b9b1,#e9b9b1),linear-gradient(#e9b9b1,#e9b9b1),linear-gradient(45deg,transparent calc(50% - 1px),#f1d3cd calc(50% - 1px),#f1d3cd calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(-45deg,transparent calc(50% - 1px),#f1d3cd calc(50% - 1px),#f1d3cd calc(50% + 1px),transparent calc(50% + 1px));
+ background-size:100% 1px,1px 100%,100% 100%,100% 100%;background-position:center,center,center,center;background-repeat:no-repeat;box-shadow:0 3px 10px #0006}
+.opt.zhopt{background:#f8f3e6;color:#1f1f1f;font-size:40px}.opt.zhopt.ok{background:#d9f3e2}.opt.zhopt.bad{background:#f9dcdc}
+.paper{background:#f8f3e6;color:#1f1f1f;border-radius:10px;padding:2px 10px;display:inline-block;box-shadow:0 2px 6px #0005}
+.fontsel{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:13px}
 .big{font-size:110px;line-height:1.1;text-align:center;margin:10px 0}
 .py{color:var(--gold);font-size:22px;text-align:center}
 .mean{font-size:22px;text-align:center;font-weight:700}
@@ -64,7 +73,7 @@ input[type=search]{width:100%;padding:10px 12px;border-radius:12px;border:1px so
 </head>
 <body>
 <header>
- <div class="top"><div class="logo">中文 <span>Final</span> · zero to ready</div><div class="cd" id="cd"></div></div>
+ <div class="top"><div class="logo">中文 <span>Final</span> · zero to ready</div><select class="fontsel" id="fontsel" title="Character style" onchange="setFont(this.value)"><option value="pen">✍️ Pen</option><option value="brush">🖌️ Brush</option><option value="messy">🌀 Messy</option><option value="print">📄 Exam print</option></select><div class="cd" id="cd"></div></div>
  <nav id="nav"></nav>
 </header>
 <main id="app"></main>
@@ -729,7 +738,7 @@ const EMO={'我':['👈','me, I'],'你':['👉','you'],'他':['👨','he'],'她'
 '一':['1️⃣','one'],'二':['2️⃣','two'],'三':['3️⃣','three'],'四':['4️⃣','four'],'五':['5️⃣','five'],'六':['6️⃣','six'],'七':['7️⃣','seven'],'八':['8️⃣','eight'],'九':['9️⃣','nine'],'十':['🔟','ten'],
 '什么':['❓','what'],'谁':['🕵️','who'],'哪':['🤔','which'],'几':['🔢','how many'],'多少':['💰','how much'],'这':['👇','this'],'那':['🔭','that'],'的':['🔗','my, your, of'],'也':['➕','also, too'],'两':['✌️','two of something'],
 '有':['🤲','to have'],'叫':['📛','to be called'],'会':['🧠','can, know how'],'说':['🗣️','to speak'],'想':['💭','to want'],'吃':['🍜','to eat'],'买':['🛒','to buy'],'去':['🚶','to go'],'看':['👀','to look, to read'],'学':['🎓','to study'],
-'中国':['🇨🇳','China'],'法国':['🇫🇷','France'],'中文':['🀄','Chinese language'],'汉语':['🀄','Chinese language'],'老师':['👩‍🏫','teacher'],'学生':['🧑‍🎓','student'],'朋友':['🤝','friend'],'家':['🏠','home, family'],'学校':['🏫','school'],'做':['🛠️','to do, to make'],
+'中国':['🇨🇳','China'],'法国':['🇫🇷','France'],'中文':['💬','Chinese language'],'汉语':['💬','Chinese language'],'老师':['👩‍🏫','teacher'],'学生':['🧑‍🎓','student'],'朋友':['🤝','friend'],'家':['🏠','home, family'],'学校':['🏫','school'],'做':['🛠️','to do, to make'],
 '书':['📕','book'],'钱':['💵','money'],'口':['👄','mouth, family members'],'个':['📦','counter word'],'岁':['🎂','years old'],'本':['📚','counter for books'],'年':['📅','year'],'月':['🌙','month'],'日':['☀️','day, sun'],'今天':['📍','today'],
 '星期':['🗓️','week'],'上':['⬆️','up'],'下':['⬇️','down'],'大':['🐘','big'],'小':['🐭','small'],'老':['👴','old'],'美':['🌸','beautiful'],'好吃':['😋','delicious'],'们':['👥','plural, people']};
 const ROUNDS=[['我','你','他','她','是','不','吗','好','人','很'],['一','二','三','四','五','六','七','八','九','十'],['什么','谁','哪','几','多少','这','那','的','也','两'],['有','叫','会','说','想','吃','买','去','看','学'],['中国','法国','中文','汉语','老师','学生','朋友','家','学校','做'],['书','钱','口','个','岁','本','年','月','日','今天'],['星期','上','下','大','小','老','美','好吃','们']];
@@ -801,6 +810,11 @@ function tapGame(items,title,roundIdx){
  next();
 }
 
+/* handwriting look */
+function setFont(f){document.body.dataset.font=f;localStorage.setItem('zhfont',f);$('#fontsel').value=f}
+setFont(localStorage.getItem('zhfont')||'pen');
+function paperize(){document.querySelectorAll('.big:not([data-p]),.prompt.zh:not([data-p])').forEach(el=>{el.dataset.p=1;if(el.querySelector('*'))return;const t=el.textContent.trim();el.innerHTML=[...t].map(c=>/[\u4e00-\u9fff]/.test(c)?`<span class="cell">${c}</span>`:c).join('')})}
+new MutationObserver(paperize).observe(document.getElementById('app'),{childList:true,subtree:true});
 /* countdown to 18:15 Singapore time today */
 function tick(){const now=new Date();const sg=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Singapore'}));const t=new Date(sg);t.setHours(18,15,0,0);let d=t-sg;
  $('#cd').textContent=d>0?`Exam in ${Math.floor(d/3600000)}h ${String(Math.floor(d%3600000/60000)).padStart(2,'0')}m`:(d>-5400000?'Exam in progress. 加油!':'加油 jiāyóu!')}
