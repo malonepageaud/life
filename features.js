@@ -236,6 +236,43 @@ setInterval(() => { const ft = S.focusTimer; if (!ft) return; const left = ft.en
 V.habits = () => { const hist = [...Array(6)].map((_, i) => weekScore(Date.now() - (5 - i) * 7 * DAY)); return F.score() + F.habits() + F.focus() + `<div class="card"><h2>Weekly score history</h2><div class="vbars">${hist.map(v => `<div><i class="grow" style="height:${v}%"></i><span>${v}</span></div>`).join('')}</div></div><div class="card"><h2>Edit habits</h2>${habitList().map((h, i) => `<div class="addrow"><input id="hb${i}" value="${esc(h)}"></div>`).join('')}<button class="btn pri" data-act="habsave">Save habits</button></div>`; };
 ACT.habsave = () => { S.habitList = habitList().map((_, i) => $('#hb' + i).value.trim()).filter(Boolean); toast('Saved'); };
 
+// ---------- daily tracker (Home) ----------
+const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+const trackerDate = () => { const p = sgParts(Date.now()); return `${['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][p.wd]}, ${fmt(Date.now(), { month: 'long' }).toLowerCase()} ${ordinal(p.d)}`; };
+function showingUpStreak() { let n = 0; for (let d = 0; d < 365; d++) { const k = dayKey(Date.now() - d * DAY); if (Object.values(S.hab?.[k] || {}).some(Boolean)) n++; else if (d > 0) break; } return n; }
+const habitTarget = (i, h) => {
+  if (/train|gym|step/i.test(h)) return `${D.sports?.weeklyTarget || 6}x a week`;
+  if (/bed|sleep/i.test(h)) return 'every night';
+  const m = h.match(/(\d+)/); if (m) return `${m[1]} a day`;
+  return 'every day';
+};
+const habitIcon = (h) => {
+  if (/train|gym|step/i.test(h)) return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>`;
+  if (/bed|sleep/i.test(h)) return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+  return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2.5"/><path d="M8 7h6M8 11h4"/></svg>`;
+};
+function habitWeek(i) { const ws = weekStart(); let n = 0; const days = []; for (let d = 0; d < 7; d++) { const k = dayKey(ws + d * DAY + 3600000); const done = !!(S.hab?.[k] || {})[i]; if (done) n++; days.push({ k, done }); } return { n, days }; }
+F.tracker = () => {
+  const list = habitList(), k = today(), d = S.hab?.[k] || {};
+  const kept = list.filter((_, i) => d[i]).length, pct = list.length ? Math.round(100 * kept / list.length) : 0;
+  const streak = showingUpStreak();
+  const cards = list.map((h, i) => {
+    const w = habitWeek(i), done = !!d[i];
+    const dots = w.days.map((x, di) => { const cls = (x.done ? 'done' : x.k === k ? 'today' : x.k < k ? 'missed' : 'future') + (x.done && x.k === k ? ' today' : ''); return `<div class="trk-dot ${cls}"><i></i><span>${'mtwtfss'[di]}</span></div>`; }).join('');
+    return `<div class="card trk-card ${done ? 'done' : ''}"><div class="row"><span class="trk-ico">${habitIcon(h)}</span><div style="flex:1;min-width:0"><div class="trk-name">${esc(h)}</div><div class="small muted">${esc(habitTarget(i, h))}</div></div><button class="trk-check ${done ? 'on' : ''}" data-act="habit" data-i="${i}" aria-label="Mark done"></button></div>
+    <div class="trk-dots">${dots}</div>
+    <div class="row between" style="margin-top:10px"><span class="small muted">${w.n} of 7 this week</span><span class="pill ${habitStreak(i) >= 3 ? 'ok' : ''}">${habitStreak(i)}d streak</span></div></div>`;
+  }).join('');
+  const goals = (D.goals || []).map(g => { const p = goalProgress(g); const pc = p == null ? 0 : Math.round(p * 100); return `<a class="trk-goal" href="#life/goals"><div class="row between"><span class="tag">${esc(g.area)}</span><b>${pc}%</b></div><div class="trk-gtitle">${esc(g.title)}</div><div class="bar" style="margin-top:8px"><i style="width:${pc}%"></i></div></a>`; }).join('');
+  return `<div class="tracker">
+    <div class="row between" style="align-items:flex-end"><div><div class="trk-date">${trackerDate()}</div><div class="trk-sub">showing up · ${streak} day${streak === 1 ? '' : 's'}</div></div><div class="trk-kept">${kept} of ${list.length} kept</div></div>
+    <div class="trk-bar"><i style="width:${pct}%"></i></div>
+    <div class="row between" style="margin-top:4px"><span class="small dim">today</span><span class="trk-pct">${pct}%</span></div>
+    <div style="margin-top:12px">${cards}</div>
+    ${goals ? `<div class="sec" style="margin-top:14px">Goals</div>${goals}` : ''}
+  </div>`;
+};
+
 // ---------- 38. journal ----------
 V.journal = () => { const loc = L('journal', []); const all = [...(D.journal || []).map(j => ({ ...j, t: j.t || new Date(j.time).getTime() })), ...loc].sort((a, b) => b.t - a.t); const todayHas = all.some(j => dayKey(j.t) === today()); return `<div class="card hero"><div class="eyebrow">One line a day</div><div class="hl">${todayHas ? 'Logged today' : 'How was today?'}</div><div class="addrow" style="margin-top:10px"><input id="jtext" placeholder="One sentence"><button class="btn pri" data-act="jadd">Save</button></div><div class="small dim">Or tell Jarvis "Journal: ..."</div></div>${D.weeklyRecap ? `<div class="card"><h2>Recap</h2><div class="small">${esc(D.weeklyRecap)}</div></div>` : ''}<div class="card"><h2>Entries</h2>${all.slice(0, 40).map(j => `<div class="item"><div class="time" style="width:70px;font-family:var(--hud);color:var(--mut)">${new Date(j.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div><div class="main"><div class="t" style="font-weight:500">${esc(j.text)}</div></div></div>`).join('') || '<div class="empty">No entries yet</div>'}</div>`; };
 ACT.jadd = () => { const t = $('#jtext').value.trim(); if (!t) return false; L('journal', []).push({ text: t, t: Date.now() }); };
@@ -257,7 +294,7 @@ ACT.share = (el) => { const e = (D.goingOut || []).find(x => String(x.id) === el
 ACT.fav = (el) => { const e = (D.goingOut || []).find(x => String(x.id) === el.dataset.id); (S.favs ||= {})[el.dataset.id] = !S.favs[el.dataset.id]; if (S.favs[el.dataset.id] && e) { sendText(`Auto-book every week (free tickets only): ${cleanTitle(e.title).replace(/\(.*\)/, '').trim()} at ${(e.location || '').split(',')[0]}`); toast('Jarvis will auto-book this weekly'); } };
 
 // ---------- 50 + settings (44/45/47/48/49). system ----------
-const BLOCKS = [['alerts', 'Alerts'], ['todo', 'To-do'], ['next', 'Next up'], ['chips', 'Countdowns'], ['mustdo', 'Must do'], ['revision', 'Revision today'], ['schedule', 'Today'], ['focus', 'Focus timer'], ['habits', 'Habits'], ['score', 'Weekly score'], ['tonight', 'Tonight'], ['study', 'Quick study'], ['moneymoves', 'Money moves'], ['brief', 'Market brief'], ['new', "What's new"], ['ideas', 'Ideas'], ['errors', 'Sync issues']];
+const BLOCKS = [['alerts', 'Alerts'], ['todo', 'To-do'], ['next', 'Next up'], ['chips', 'Countdowns'], ['mustdo', 'Must do'], ['revision', 'Revision today'], ['schedule', 'Today'], ['focus', 'Focus timer'], ['score', 'Weekly score'], ['tonight', 'Tonight'], ['study', 'Quick study'], ['moneymoves', 'Money moves'], ['brief', 'Market brief'], ['new', "What's new"], ['ideas', 'Ideas'], ['errors', 'Sync issues']];
 const homeOrder = () => { const o = (S.homeOrder || []).filter(k => BLOCKS.some(b => b[0] === k)); for (const [k] of BLOCKS) if (!o.includes(k)) o.push(k); return o; };
 V.system = () => {
   const st = D.status || {}, P = st.partsAt || {}, E = st.errorsByPart || {};
@@ -358,9 +395,9 @@ const origToday = V.today;
 V.today = () => {
   const html = origToday().replace(/<div class="name">[^<]*<\/div>/, '<div class="name">Mr. Pageaud</div><div class="weather" id="wx">Singapore</div>'); const parts = html.split(/<!--blk:(\w+)-->/); const blocks = {}; let top = parts[0];
   for (let i = 1; i < parts.length; i += 2) { if (parts[i] === 'top') top += parts[i + 1]; else blocks[parts[i]] = parts[i + 1]; }
-  for (const k of ['alerts', 'todo', 'revision', 'focus', 'habits', 'score', 'brief']) blocks[k] = F[k]();
+  for (const k of ['alerts', 'todo', 'revision', 'focus', 'score', 'brief']) blocks[k] = F[k]();
   const hid = S.homeHidden || { new: true, ideas: true, brief: true, errors: true, focus: true };
-  return top + F.pushcard() + homeOrder().filter(k => !hid[k]).map(k => blocks[k] || '').join('') + `<div style="text-align:center;margin-top:8px"><a class="small dim" href="#work/system">Customise home · systems</a></div>`;
+  return top + F.tracker() + F.pushcard() + homeOrder().filter(k => !hid[k] && k !== 'habits').map(k => blocks[k] || '').join('') + `<div style="text-align:center;margin-top:8px"><a class="small dim" href="#work/system">Customise home · systems</a></div>`;
 };
 
 // ---------- chat: quick chips (3), undo (6), hold-to-talk (2), morning briefing (1) ----------
