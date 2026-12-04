@@ -760,3 +760,30 @@ button.pr-row::after{content:'';position:absolute;right:0;bottom:0;border-style:
 .pr-daterow{border-left:6px solid var(--c)}.pr-daterow strong{display:block;font-size:12.5px;font-weight:700;color:#111;margin-bottom:2px}
 .pr-moygen small{display:block;font-size:11.5px;color:#666;margin-top:3px;line-height:1.3}
 .pr-sheet-t small{display:block;font-size:13px;color:#777;margin-top:2px}
+
+/* ============ daily tracker (Home) ============ */
+.tracker{margin:2px 0 14px}
+.trk-date{font-family:var(--hud);font-weight:700;font-size:34px;letter-spacing:.01em;line-height:1.05;text-transform:lowercase;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.trk-sub{color:var(--gold);font-family:var(--hud);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin-top:6px}
+.trk-kept{font-family:var(--hud);font-weight:700;font-size:15px;color:var(--gold-hi);white-space:nowrap}
+.trk-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:12px}
+.trk-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold-lo),var(--gold),var(--gold-hi));box-shadow:0 0 12px rgba(217,180,90,.55);transition:width .3s}
+.trk-pct{font-family:var(--hud);font-weight:700;font-size:15px;color:var(--gold-hi)}
+.trk-card{margin-bottom:12px}
+.trk-card.done{border-color:rgba(217,180,90,.5)}
+.trk-ico{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;background:rgba(217,180,90,.1);color:var(--gold);border:1px solid rgba(217,180,90,.25)}
+.trk-name{font-weight:700;font-size:17px;letter-spacing:-.01em;text-transform:lowercase}
+.trk-check{width:52px;height:52px;flex:none;border-radius:50%;border:2px solid rgba(217,180,90,.55);background:rgba(217,180,90,.05);display:grid;place-items:center;transition:all .15s}
+.trk-check.on{background:var(--metal);border-color:var(--gold-hi);box-shadow:0 0 16px rgba(217,180,90,.6)}
+.trk-check.on::after{content:"";width:10px;height:18px;border:solid #1a1205;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.trk-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.trk-dot{text-align:center}
+.trk-dot i{display:block;width:12px;height:12px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14)}
+.trk-dot span{display:block;margin-top:5px;font-size:11px;color:var(--dim);font-family:var(--mono);text-transform:lowercase}
+.trk-dot.done i{background:var(--gold);border-color:var(--gold-hi);box-shadow:0 0 8px rgba(217,180,90,.6)}
+.trk-dot.today i{border-color:var(--gold);background:rgba(217,180,90,.15);box-shadow:0 0 0 3px rgba(217,180,90,.18)}
+.trk-dot.today.done i{background:var(--gold);border-color:var(--gold-hi)}
+.trk-dot.missed i{background:transparent;border-color:rgba(255,255,255,.1)}
+.trk-dot.future{opacity:.45}
+.trk-goal{display:block;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 38%),linear-gradient(160deg,color-mix(in srgb,var(--hub) 9%,#0b0b10) 0%,#08080b 60%,color-mix(in srgb,var(--hub2) 7%,#08080b) 100%);border:1px solid rgba(217,180,90,.22);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.trk-gtitle{font-weight:700;font-size:15px;margin-top:6px;line-height:1.3}
