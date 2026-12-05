@@ -273,6 +273,134 @@ F.tracker = () => {
   </div>`;
 };
 
+
+// ---------- command center (Home): gold particle core, vitals, talk panel ----------
+// Lightweight canvas particle orb. One rAF loop, stops drawing when paused,
+// hidden, or off screen (canvas detached on re-render restarts via the checker).
+let ccOrbPts = null;
+function ccOrbPoints(n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(Math.max(0, 1 - y * y)), th = i * 2.399963;
+    pts.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+  }
+  return pts;
+}
+function ccMotionOff() {
+  const dflt = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  return setting('ccMotion', dflt) === false;
+}
+function drawCcOrb(cv, rot) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 280, h = cv.clientHeight || 280;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d'); if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36, cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(.35), st = Math.sin(.35);
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.2);
+  g.addColorStop(0, 'rgba(242,196,109,.20)'); g.addColorStop(.6, 'rgba(242,196,109,.06)'); g.addColorStop(1, 'rgba(242,196,109,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.2, 0, 7); ctx.fill();
+  const pts = ccOrbPts.map(p => {
+    const x = p[0] * cr + p[2] * sr, z = -p[0] * sr + p[2] * cr;
+    return [cx + x * R, cy + (p[1] * ct - z * st) * R, p[1] * st + z * ct];
+  });
+  ctx.lineWidth = .5;
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d = Math.sqrt(dx * dx + dy * dy);
+    if (d < R * .55) {
+      const a = .05 + .28 * (1 - d / (R * .55)) * ((pts[i][2] + pts[j][2]) / 2 + 1) / 2;
+      ctx.strokeStyle = 'rgba(242,196,109,' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke();
+    }
+  }
+  for (const p of pts) {
+    const depth = (p[2] + 1) / 2;
+    ctx.fillStyle = 'rgba(246,212,136,' + (.35 + .65 * depth).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(p[0], p[1], .8 + 1.6 * depth, 0, 7); ctx.fill();
+  }
+}
+function initCcOrb() {
+  const cv = document.getElementById('ccOrb');
+  if (!cv || cv.dataset.started) return;
+  cv.dataset.started = '1';
+  ccOrbPts = ccOrbPoints(90);
+  let rot = 0, last = 0;
+  drawCcOrb(cv, 0);
+  const frame = (t) => {
+    if (!cv.isConnected) { cv.dataset.started = ''; return; }
+    if (!ccMotionOff()) { rot += (t - last) / 9000; drawCcOrb(cv, rot); }
+    last = t;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+function ccTickState() {
+  const pills = document.querySelectorAll('#ccPills .cc-pill');
+  if (pills.length) {
+    let st = 'idle';
+    try {
+      if (typeof listening !== 'undefined' && listening) st = 'listening';
+      else if (window.speechSynthesis && speechSynthesis.speaking) st = 'speaking';
+      else if (pending().some(m => m.status === 'sent')) st = 'working';
+    } catch (e) { /* state unknown, stay idle */ }
+    pills.forEach(p => p.classList.toggle('on', p.dataset.s === st));
+    const s2 = document.getElementById('ccState');
+    if (s2) s2.textContent = 'Ready · ' + st;
+  }
+  const cs = document.getElementById('ccStatus');
+  if (cs && typeof D !== 'undefined' && D) cs.textContent = 'Jarvis · V2 · Connected vault · Moodle · Gmail · Calendar · Synced ' + rel(D.updatedAt);
+}
+setInterval(() => { initCcOrb(); ccTickState(); }, 700);
+ACT.orbpause = (el) => {
+  const off = !ccMotionOff();
+  (S.set ||= {}).ccMotion = !off;
+  el.textContent = off ? 'Motion paused' : 'Pause motion';
+  return false;
+};
+F.ccHead = () => {
+  const offline = (Date.now() - D.updatedAt) > 75 * 60000;
+  return `<div class="card cc-head">
+    <div class="cc-topline"><span class="cc-brand">JARVIS <span class="cc-ver">/ V2</span></span><span class="cc-sub">Your command center, reimagined</span></div>
+    <div class="cc-statusline"><span class="cc-dot${offline ? ' bad' : ''}"></span>${offline ? 'Computer offline · synced ' + rel(D.updatedAt) : 'Core · Online · Connected vault · Synced ' + rel(D.updatedAt)}</div>
+    <canvas id="ccOrb" class="cc-orb" width="280" height="280" aria-label="Jarvis core"></canvas>
+    <div class="cc-word">JARVIS</div>
+    <div class="cc-tagline">Original Jarvis core · ${esc(D.owner || 'Malone')} · Singapore</div>
+    <div class="cc-pills" id="ccPills"><span class="cc-pill on" data-s="idle">Idle</span><span class="cc-pill" data-s="listening">Listening</span><span class="cc-pill" data-s="working">Working</span><span class="cc-pill" data-s="speaking">Speaking</span><button class="cc-pause" data-act="orbpause">${ccMotionOff() ? 'Motion paused' : 'Pause motion'}</button></div>
+    <div class="cc-state" id="ccState">Ready · idle</div>
+  </div>`;
+};
+F.vitals = () => {
+  const now = Date.now();
+  const due = D.homework.filter(x => x.due && x.due > now && x.due - now < 7 * DAY).length;
+  const ex = (D.exams || []).find(e => e.t > now);
+  const exd = ex ? Math.max(0, Math.ceil((ex.t - now) / DAY)) : null;
+  const g = sportsWeek().done, gt = D.sports?.weeklyTarget || 6;
+  const list = habitList(), k = today(), kept = list.filter((_, i) => (S.hab?.[k] || {})[i]).length;
+  const fin = (D.countdowns || []).find(c => /final/i.test(c.label));
+  const finD = fin ? Math.max(0, Math.ceil((new Date(fin.date).getTime() - now) / DAY)) : null;
+  const row = (label, value, sub, href) => `<a class="cc-vrow" href="${href}"><span class="cc-vtop"><span class="cc-vlabel">${label}</span><span class="cc-vval">${value}</span></span><span class="cc-vsub">${esc(sub)}</span></a>`;
+  return `<div class="card cc-vitals"><h2>System vitals</h2>
+    ${row('Next exam', exd == null ? '–' : exd + 'd', (ex?.course || 'No exam scheduled').split(' (')[0], '#school/grades')}
+    ${row('Average', D.grades.average != null ? D.grades.average.toFixed(2) : '–', 'all courses', '#school/grades')}
+    ${row('Due this week', due, 'homework', '#school/homework')}
+    ${row('Gym', g + ' / ' + gt, 'sessions this week', '#life/sports')}
+    ${row('Habits kept', kept + ' of ' + list.length, 'today', '#life/habits')}
+    ${row('ESSEC mail', D.mail?.essec?.unread || 0, 'unread', '#work/inbox')}
+    ${finD != null ? row('Finals start', finD + 'd', '10 Dec', '#school/study') : ''}
+  </div>`;
+};
+F.comms = () => `<div class="card cc-comms"><h2>Talk to Jarvis</h2>
+    <div class="cc-talk"><button class="cc-talkbtn" data-act="orb" aria-label="Talk to Jarvis">${MIC_SVG}</button><div><div class="cc-talk-t">Start a call to talk</div><div class="small muted">Voice or text. Replies in 1 to 3 min.</div></div></div>
+    <div class="cc-ask"><input id="ccAsk" placeholder="Ask or continue..." aria-label="Ask Jarvis"><button class="btn pri" data-act="ccsend">Send</button></div>
+    <div class="small dim">Tap the mic, or type here. Jarvis answers in the chat sheet.</div>
+  </div>`;
+ACT.ccsend = () => {
+  const v = document.getElementById('ccAsk');
+  if (!v || !v.value.trim()) return false;
+  sendText(v.value.trim());
+  openSheet(false);
+  return false;
+};
+
 // ---------- 38. journal ----------
 V.journal = () => { const loc = L('journal', []); const all = [...(D.journal || []).map(j => ({ ...j, t: j.t || new Date(j.time).getTime() })), ...loc].sort((a, b) => b.t - a.t); const todayHas = all.some(j => dayKey(j.t) === today()); return `<div class="card hero"><div class="eyebrow">One line a day</div><div class="hl">${todayHas ? 'Logged today' : 'How was today?'}</div><div class="addrow" style="margin-top:10px"><input id="jtext" placeholder="One sentence"><button class="btn pri" data-act="jadd">Save</button></div><div class="small dim">Or tell Jarvis "Journal: ..."</div></div>${D.weeklyRecap ? `<div class="card"><h2>Recap</h2><div class="small">${esc(D.weeklyRecap)}</div></div>` : ''}<div class="card"><h2>Entries</h2>${all.slice(0, 40).map(j => `<div class="item"><div class="time" style="width:70px;font-family:var(--hud);color:var(--mut)">${new Date(j.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div><div class="main"><div class="t" style="font-weight:500">${esc(j.text)}</div></div></div>`).join('') || '<div class="empty">No entries yet</div>'}</div>`; };
 ACT.jadd = () => { const t = $('#jtext').value.trim(); if (!t) return false; L('journal', []).push({ text: t, t: Date.now() }); };
@@ -397,7 +525,16 @@ V.today = () => {
   for (let i = 1; i < parts.length; i += 2) { if (parts[i] === 'top') top += parts[i + 1]; else blocks[parts[i]] = parts[i + 1]; }
   for (const k of ['alerts', 'todo', 'revision', 'focus', 'score', 'brief']) blocks[k] = F[k]();
   const hid = S.homeHidden || { new: true, ideas: true, brief: true, errors: true, focus: true };
-  return top + F.tracker() + F.pushcard() + homeOrder().filter(k => !hid[k] && k !== 'habits').map(k => blocks[k] || '').join('') + `<div style="text-align:center;margin-top:8px"><a class="small dim" href="#work/system">Customise home · systems</a></div>`;
+  // command center: the old telemetry numbers now live in the vitals panel
+  top = top.replace(/<div class="telemetry">[\s\S]*?<\/div>\s*$/, '');
+  const inGrid = { mustdo: 1, next: 1, chips: 1 };
+  const vis = (k) => !hid[k] && blocks[k];
+  const rest = homeOrder().filter(k => !hid[k] && k !== 'habits' && !inGrid[k]).map(k => blocks[k] || '').join('');
+  return top + F.ccHead() + `<div class="cc-grid">
+    <div class="cc-col">${F.vitals()}${vis('mustdo') || ''}</div>
+    <div class="cc-col">${F.tracker()}${F.pushcard()}</div>
+    <div class="cc-col">${F.comms()}${vis('next') || ''}${vis('chips') || ''}</div>
+  </div>` + rest + `<div style="text-align:center;margin-top:8px"><a class="small dim" href="#work/system">Customise home · systems</a></div>`;
 };
 
 // ---------- chat: quick chips (3), undo (6), hold-to-talk (2), morning briefing (1) ----------
